@@ -3,462 +3,536 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AirWise | Breathe Smarter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirWise: Urban Air Quality Assistant</title>
+
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://generativelanguage.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --bg:#07151f;
-  --card:#102631;
-  --ink:#effffb;
-  --mut:#a9c4c3;
-  --line:#25434c;
-  --acc:#50dfbd;
-  --hi:#ff827e;
-  --mid:#ffc477;
-  --lo:#7ce0a0;
+  --bg:#EBF6F7;
+  --ink:#1A2E35;
+  --mut:#5C727A;
+  --card:#FFFFFF;
+  --line:#DCEAEC;
+  --acc:#208C79;
+  --hi:#E55959;
+  --mid:#E9A23B;
+  --lo:#4CAF70;
 }
-* {box-sizing:border-box}
-html {scroll-behavior:smooth}
+
+* { box-sizing:border-box; }
+
 body {
   margin:0;
-  font:15px/1.6 system-ui,"Segoe UI",sans-serif;
-  background:radial-gradient(ellipse at 80% 0%,#123d45 0%,var(--bg) 55%);
+  font:15px/1.65 'Plus Jakarta Sans',Inter,Arial,sans-serif;
   color:var(--ink);
-}
-main {
-  max-width:1180px;
-  margin:auto;
-  padding:22px 22px 60px;
-}
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:8px 4px 24px;
-}
-.brand {
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:-1px;
-}
-.brand span {color:var(--acc)}
-.top-label {
-  color:var(--mut);
-  font-size:11px;
-  letter-spacing:2px;
-}
-.hero {
-  min-height:400px;
-  padding:42px;
-  border:1px solid #28525b;
-  border-radius:25px;
-  background:radial-gradient(ellipse at 78% 48%,#15535a 0%,#10333e 34%,#091d29 75%);
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  align-items:center;
-  gap:20px;
-  overflow:hidden;
-  position:relative;
-}
-.eyebrow {
-  color:var(--acc);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:2px;
-}
-.hero h1 {
-  font-size:clamp(39px,5.5vw,67px);
-  line-height:1.04;
-  letter-spacing:-3px;
-  margin:15px 0;
-}
-.hero h1 span {color:var(--acc)}
-.hero-copy .sub {
-  max-width:490px;
-  color:#b9d2d1;
-  font-size:16px;
-}
-.hero-cta {
-  display:inline-block;
-  margin-top:16px;
-  padding:13px 22px;
-  border-radius:9px;
-  background:var(--acc);
-  color:#05231e;
-  text-decoration:none;
-  font-weight:850;
-  transition:.2s;
-}
-.hero-cta:hover {transform:translateY(-2px)}
-.hero-note {
-  color:#83aaa8;
-  font-size:10px;
-  letter-spacing:1.5px;
-  margin-top:25px;
-}
-.globe-wrap {
-  min-height:300px;
-  display:grid;
-  place-items:center;
-  position:relative;
-}
-.globe {
-  width:min(270px,65vw);
-  aspect-ratio:1;
-  border-radius:50%;
-  position:relative;
   background:
-    repeating-linear-gradient(0deg,transparent 0 23px,#b9fff044 24px 25px),
-    repeating-linear-gradient(90deg,transparent 0 34px,#b9fff044 35px 36px),
-    radial-gradient(ellipse at 32% 28%,#d1ffe5 0%,#68e8c4 14%,#239b9d 38%,#0a526a 69%,#031724 100%);
-  box-shadow:0 0 35px #50dfbd88,0 0 100px #25bba955,inset -28px -18px 48px #00111e;
+    radial-gradient(ellipse at 8% 8%,rgba(43,179,177,.13),transparent 32%),
+    radial-gradient(ellipse at 95% 45%,rgba(88,184,92,.10),transparent 30%),
+    linear-gradient(135deg,#F4FAFA,#E4F3F4);
+  min-height:100vh;
 }
-.globe:after {
+
+main {
+  max-width:1120px;
+  margin:0 auto;
+  padding:30px 22px 65px;
+}
+
+.hero {
+  position:relative;
+  overflow:hidden;
+  min-height:260px;
+  padding:42px 44px;
+  margin-bottom:25px;
+  border-radius:28px;
+  color:white;
+  background:linear-gradient(115deg,#38A3A5,#64C5C7 60%,#91D9D0);
+  box-shadow:0 15px 35px rgba(24,78,89,.13);
+  isolation:isolate;
+}
+
+.hero h1 {
+  position:relative;
+  z-index:2;
+  font-size:clamp(2.2rem,5vw,3.5rem);
+  line-height:1.12;
+  letter-spacing:-2px;
+  margin:0 0 12px;
+  font-weight:800;
+  max-width:580px;
+}
+
+.hero h1 span { color:#FFF59D; }
+
+.hero .sub {
+  position:relative;
+  z-index:2;
+  color:#F0FFFF;
+  max-width:510px;
+  font-size:1rem;
+  margin:0;
+}
+
+.hero:before {
   content:"";
   position:absolute;
-  inset:0;
+  z-index:0;
+  width:300px;
+  height:300px;
+  right:65px;
+  top:-105px;
   border-radius:50%;
-  border:1px solid #c2fff077;
-  transform:scaleX(.43);
+  background:rgba(255,255,255,.15);
 }
-.orbit {
+
+.hero:after {
+  content:"";
   position:absolute;
-  width:min(340px,85vw);
-  height:110px;
-  border:1px solid #71e8ce99;
-  border-radius:50%;
-  transform:rotate(-22deg);
+  z-index:1;
+  right:-20px;
+  bottom:-2px;
+  width:53%;
+  height:170px;
+  background:
+    radial-gradient(ellipse at 75% 0%,#FFFFFF 0 7%,transparent 7.5%),
+    radial-gradient(ellipse at 88% 5%,#FFFFFF 0 5%,transparent 5.5%),
+    radial-gradient(ellipse at 100% 10%,#FFFFFF 0 7%,transparent 7.5%),
+    radial-gradient(ellipse at 30% 100%,#58B85C 0 42%,transparent 42.5%),
+    radial-gradient(ellipse at 75% 110%,#258E78 0 55%,transparent 55.5%),
+    linear-gradient(180deg,transparent 35%,rgba(255,255,255,.15) 36%);
+  opacity:.95;
+  pointer-events:none;
 }
-.section-label {
-  color:var(--acc);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:2px;
-  margin:30px 0 13px;
+
+.hero-land {
+  position:absolute;
+  z-index:1;
+  bottom:0;
+  right:0;
+  width:48%;
+  height:85px;
+  background:#D4F0D2;
+  clip-path:ellipse(75% 65% at 70% 100%);
 }
+
 .grid {
   display:grid;
-  gap:18px;
   grid-template-columns:1fr 1fr;
+  gap:22px;
+  align-items:start;
 }
+
 .panel {
-  background:linear-gradient(145deg,#122d38,#0d222d);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:23px;
-  box-shadow:0 12px 35px #0002;
+  background:var(--card);
+  border:1px solid rgba(213,229,232,.8);
+  border-radius:24px;
+  padding:25px;
+  box-shadow:0 12px 32px rgba(24,78,89,.08);
 }
-h2 {font-size:20px;margin:0 0 12px}
-.sub {color:var(--mut);max-width:65ch}
+
+h2 {
+  font-size:1.2rem;
+  font-weight:800;
+  letter-spacing:-.4px;
+  margin:0 0 16px;
+}
+
+.sub { color:var(--mut); }
+
 label {
   display:block;
-  font-weight:650;
-  margin:.8em 0 .25em;
+  font-weight:700;
+  margin:.9em 0 .35em;
+  color:#29434B;
+  font-size:.9rem;
 }
-input[type=text],input[type=number],input[type=password],select {
+
+input[type=text],
+input[type=number],
+input[type=password],
+select {
   width:100%;
-  padding:12px;
-  border:1px solid #35545d;
-  border-radius:9px;
-  background:#091c26;
+  padding:13px 15px;
+  border:1px solid #D5E5E8;
+  border-radius:14px;
+  background:#F3F8F9;
   color:var(--ink);
   font:inherit;
+  outline:none;
+  transition:.2s;
 }
+
+input:focus,select:focus {
+  border-color:#2BB3B1;
+  box-shadow:0 0 0 3px rgba(43,179,177,.13);
+  background:white;
+}
+
 .chk {
   display:flex;
-  gap:9px;
+  gap:10px;
   align-items:center;
-  font-weight:400;
-  margin:.45em 0;
+  font-weight:500;
+  margin:.55em 0;
+  color:#425B62;
 }
-.chk input {width:18px;height:18px;accent-color:var(--acc)}
-button {
-  background:var(--acc);
-  color:#05231e;
-  border:0;
-  border-radius:9px;
-  padding:11px 17px;
-  font:inherit;
-  font-weight:800;
+
+.chk input {
+  width:19px;
+  height:19px;
+  accent-color:#2BB3B1;
   cursor:pointer;
-  margin:.65em .4em 0 0;
 }
-button:hover {filter:brightness(1.08)}
+
+button {
+  background:#173842;
+  color:white;
+  border:0;
+  border-radius:999px;
+  padding:12px 22px;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  margin:.8em .4em 0 0;
+  box-shadow:0 5px 12px rgba(23,56,66,.12);
+  transition:transform .2s,box-shadow .2s,background .2s;
+}
+
+button:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(23,56,66,.18);
+  background:#245766;
+}
+
 button.ghost {
-  background:transparent;
-  color:var(--acc);
-  border:1px solid var(--acc);
+  background:#E7F5F2;
+  color:#167A68;
+  border:1px solid #CBE8E1;
+  box-shadow:none;
 }
-:focus-visible {outline:3px solid var(--acc);outline-offset:3px}
+
+button.ghost:hover { background:#D8EFE9; }
+
+:focus-visible {
+  outline:3px solid #2BB3B1;
+  outline-offset:3px;
+}
+
 .meter {
-  font-size:3rem;
-  font-weight:900;
-  line-height:1.2;
-  color:var(--acc);
+  display:inline-block;
+  font-size:4rem;
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-3px;
+  color:#1A2E35;
+  margin:8px 8px 8px 0;
 }
+
 .tag {
   display:inline-block;
-  padding:3px 12px;
-  border-radius:99px;
-  border:1px solid currentColor;
-  font-weight:750;
+  padding:6px 13px;
+  border-radius:999px;
+  background:#FFF0E8;
+  color:#B94B35;
+  border:1px solid #F5D5C8;
+  font-size:.8rem;
+  font-weight:800;
+  vertical-align:middle;
 }
+
 .item {
-  border-left:5px solid var(--line);
-  padding:11px 14px;
-  margin:12px 0;
-  background:#0a1d27;
-  border-radius:0 9px 9px 0;
+  position:relative;
+  border:1px solid #E2EFF1;
+  border-left:5px solid #DCEAEC;
+  padding:14px 16px;
+  margin:13px 0;
+  background:#F5FAFA;
+  border-radius:16px;
+  transition:transform .2s,box-shadow .2s;
 }
-.item.high {border-color:var(--hi)}
-.item.mid {border-color:var(--mid)}
-.item.low {border-color:var(--lo)}
-.item b {display:block}
-.why {color:var(--mut);font-size:.92rem}
-.err {color:var(--hi);font-weight:650}
-.ai {white-space:pre-wrap;margin-top:14px;color:var(--mut)}
-.sr {position:absolute;left:-9999px}
-small {color:var(--mut)}
+
+.item:hover {
+  transform:translateY(-2px);
+  box-shadow:0 7px 16px rgba(24,78,89,.07);
+}
+
+.item.high { border-left-color:#E55959; }
+.item.mid { border-left-color:#F4A236; }
+.item.low { border-left-color:#4CAF70; }
+
+.item b {
+  display:block;
+  margin-bottom:4px;
+  color:#1A2E35;
+}
+
+.why {
+  color:#5C727A;
+  font-size:.9rem;
+}
+
+.err {
+  color:#C83F3F;
+  font-weight:700;
+}
+
+.ai {
+  white-space:pre-wrap;
+  color:#29434B;
+  line-height:1.7;
+  margin-top:12px;
+}
+
+.sr {
+  position:absolute;
+  left:-9999px;
+}
+
+small { color:var(--mut); }
+
+fieldset {
+  border:0;
+  padding:0;
+  margin:.6em 0;
+}
+
+legend {
+  font-weight:700;
+  color:#29434B;
+}
+
+#plan { min-height:250px; }
+
+#plan .sub { margin-top:5px; }
+
+#out {
+  padding:12px 0;
+}
+
 footer {
-  color:var(--mut);
   text-align:center;
-  font-size:12px;
-  padding:25px 5px;
+  padding:24px 8px 0;
+  color:#698087;
+  font-size:.82rem;
 }
+
 @media(max-width:720px) {
-  main {padding:15px 13px 40px}
-  .hero {
-    grid-template-columns:1fr;
-    text-align:center;
-    padding:28px 19px;
-  }
-  .hero-copy .sub {margin:auto}
-  .globe-wrap {min-height:240px}
-  .grid {grid-template-columns:1fr}
-  .hero h1 {letter-spacing:-2px}
+  main { padding:16px 13px 40px; }
+  .grid { grid-template-columns:1fr; }
+  .hero { padding:32px 25px; min-height:250px; }
+  .hero:after { width:75%; opacity:.65; }
+  .panel { padding:20px; }
 }
+
 @media(prefers-reduced-motion:reduce) {
-  html {scroll-behavior:auto}
-  * {transition:none!important}
+  *,*::before,*::after {
+    transition:none !important;
+    scroll-behavior:auto !important;
+  }
 }
 </style>
 </head>
 
 <body>
 <a class="sr" href="#plan">Skip to plan</a>
+
 <main>
 
-<header class="topbar">
-  <div class="brand">Air<span>Wise.</span></div>
-  <div class="top-label">SMARTER AIR. HEALTHIER LIVING.</div>
+<header class="hero">
+  <div class="hero-land"></div>
+  <h1>AirWise<br><span>Know Your Air.</span></h1>
+  <p class="sub">Tell us where you live and who is at home. Get a plan for smoggy days, with the reason behind every tip.</p>
 </header>
 
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">✦ YOUR PERSONAL AIR QUALITY COMPANION</p>
-    <h1>Know Your Air.<br>Protect Your <span>World.</span></h1>
-    <p class="sub">Understand the air around you. Discover live pollution insights and personalised guidance for a healthier tomorrow.</p>
-    <a class="hero-cta" href="#city">Explore Air Quality →</a>
-    <p class="hero-note">LIVE AIR DATA · SMART INSIGHTS · AI ASSISTANCE</p>
-  </div>
-  <div class="globe-wrap" aria-label="Decorative glowing globe">
-    <div class="globe"></div>
-    <div class="orbit"></div>
-  </div>
-</section>
-
-<p class="section-label">01 — YOUR AIR QUALITY DASHBOARD</p>
-
 <div class="grid">
+
 <section class="panel" aria-labelledby="h-in">
-  <h2 id="h-in">Your situation</h2>
-  <p class="sub">Tell us where you are and who is at home.</p>
+<h2 id="h-in">Your situation</h2>
 
-  <label for="city">City</label>
-  <input id="city" type="text" placeholder="e.g. Delhi, Lucknow, Hyderabad" autocomplete="off">
-  <button id="fetch" type="button">Get live air quality →</button>
+<label for="city">City</label>
+<input id="city" type="text" placeholder="e.g. Delhi, Lucknow, Hyderabad" autocomplete="off">
 
-  <label for="aqi">Air Quality Index (India scale, 0 to 500)</label>
-  <input id="aqi" type="number" min="0" max="999" value="320" inputmode="numeric">
-  <small id="src">Enter a value or fetch live data.</small>
+<button id="fetch" type="button">Get live air quality</button>
 
-  <fieldset style="border:0;padding:0;margin:.8em 0">
-    <legend style="font-weight:700">Who is at home?</legend>
-    <label class="chk"><input type="checkbox" id="children"> Children under 12</label>
-    <label class="chk"><input type="checkbox" id="elderly"> Adults over 60</label>
-    <label class="chk"><input type="checkbox" id="asthma"> Asthma or heart or lung condition</label>
-    <label class="chk"><input type="checkbox" id="purifier"> We own an air purifier</label>
-  </fieldset>
+<label for="aqi">Air Quality Index (India scale, 0 to 500)</label>
+<input id="aqi" type="number" min="0" max="999" value="320" inputmode="numeric">
 
-  <label for="commute">Main way you travel</label>
-  <select id="commute">
-    <option value="car">Car or taxi</option>
-    <option value="bike">Two-wheeler, cycle or walking</option>
-    <option value="transit">Bus, metro or train</option>
-    <option value="home">Mostly at home</option>
-  </select>
+<small id="src">Enter a value or fetch live data.</small>
 
-  <label for="cooking">Cooking fuel</label>
-  <select id="cooking">
-    <option value="lpg">LPG</option>
-    <option value="induction">Induction or electric</option>
-    <option value="wood">Wood, coal or dung cakes</option>
-  </select>
+<fieldset>
+<legend>Who is at home?</legend>
+<label class="chk"><input type="checkbox" id="children"> Children under 12</label>
+<label class="chk"><input type="checkbox" id="elderly"> Adults over 60</label>
+<label class="chk"><input type="checkbox" id="asthma"> Asthma or heart or lung condition</label>
+<label class="chk"><input type="checkbox" id="purifier"> We own an air purifier</label>
+</fieldset>
 
-  <button id="go" type="button">Build my plan →</button>
+<label for="commute">Main way you travel</label>
+<select id="commute">
+<option value="car">Car or taxi</option>
+<option value="bike">Two-wheeler, cycle or walking</option>
+<option value="transit">Bus, metro or train</option>
+<option value="home">Mostly at home</option>
+</select>
+
+<label for="cooking">Cooking fuel</label>
+<select id="cooking">
+<option value="lpg">LPG</option>
+<option value="induction">Induction or electric</option>
+<option value="wood">Wood, coal or dung cakes</option>
+</select>
+
+<button id="go" type="button">Build my plan</button>
 </section>
 
 <section class="panel" id="plan" aria-live="polite" tabindex="-1">
-  <h2>Your personalised plan</h2>
-  <p class="sub">Your recommendations will appear here.</p>
+<h2>Your plan</h2>
+<p class="sub">Your plan will appear here.</p>
 </section>
+
 </div>
 
-<p class="section-label">02 — YOUR AI AIR QUALITY ASSISTANT</p>
+<section class="panel" style="margin-top:22px" aria-labelledby="h-ai">
+<h2 id="h-ai">Ask Gemini (optional)</h2>
+<p class="sub">Paste a Google AI Studio key to get a friendly summary and answers. The key stays in this tab's memory only and is never stored.</p>
 
-<section class="panel" aria-labelledby="h-ai">
-  <h2 id="h-ai">Ask Gemini ✦</h2>
-  <p class="sub">Ask questions and get easy-to-understand explanations based on your air-quality information and household plan.</p>
+<label for="key">Gemini API key</label>
+<input id="key" type="password" autocomplete="off">
 
-  <label for="key">Gemini API key</label>
-  <input id="key" type="password" autocomplete="off">
+<label for="q">Your question</label>
+<input id="q" type="text" placeholder="Is it safe to send my son to school tomorrow?">
 
-  <label for="q">Your question</label>
-  <input id="q" type="text" placeholder="What precautions should my family take today?">
-
-  <button id="ask" type="button" class="ghost">Ask Gemini →</button>
-  <div id="out" class="ai" aria-live="polite"></div>
+<button id="ask" type="button" class="ghost">Ask Gemini</button>
+<div id="out" class="ai" aria-live="polite"></div>
 </section>
 
 <footer>
-  AirWise · Breathe smarter. Live better.<br>
-  General guidance, not medical advice. Cigarette equivalence uses the Berkeley Earth rule of thumb (22 ug/m3 PM2.5 per day is about one cigarette). AQI is approximate. Live data: Open-Meteo.
+General guidance, not medical advice. Cigarette equivalence uses the Berkeley Earth rule of thumb (22 ug/m3 PM2.5 per day is about one cigarette). Live data: Open-Meteo.
 </footer>
 
 </main>
 
 <script src="advice.js"></script>
-<script>
-const $ = (i) => document.getElementById(i);
-let last = null, pm = null, loc = 'your area';
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+<script>
+const $=(i)=>document.getElementById(i);
+let last=null,pm=null,loc='your area';
+
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 
-function profile() {
-  return {
-    aqi:+$('aqi').value,
-    pm25:pm,
-    children:$('children').checked,
-    elderly:$('elderly').checked,
-    asthma:$('asthma').checked,
-    purifier:$('purifier').checked,
-    commute:$('commute').value,
-    cooking:$('cooking').value
-  };
+function profile(){
+return {
+aqi:+$('aqi').value,
+pm25:pm,
+children:$('children').checked,
+elderly:$('elderly').checked,
+asthma:$('asthma').checked,
+purifier:$('purifier').checked,
+commute:$('commute').value,
+cooking:$('cooking').value
+};
 }
 
-function render() {
-  last = Advice.buildPlan(profile());
-  const r = last;
+function render(){
+last=Advice.buildPlan(profile());
+const r=last;
 
-  $('plan').innerHTML =
-    `<h2>Your plan for ${esc(loc)}</h2>
-    <div class="meter">${r.aqi}</div>
-    <span class="tag">${esc(r.band)}</span>
-    <p>Fine particles about ${r.pm25} ug/m3, equal to roughly
-    <b>${r.cigarettes} cigarettes</b> of exposure over a full day outdoors.</p>` +
-    r.plan.map((x) =>
-      `<div class="item ${x.level}">
-        <b>${esc(x.area)}: ${esc(x.action)}</b>
-        <span class="why">Why it matters: ${esc(x.impact)}</span>
-      </div>`
-    ).join('');
+$('plan').innerHTML=
+`<h2>Your plan for ${esc(loc)}</h2>
+<div class="meter">${r.aqi}</div>
+<span class="tag">${esc(r.band)}</span>
+<p>Fine particles about ${r.pm25} ug/m3, equal to roughly <b>${r.cigarettes} cigarettes</b> of exposure over a full day outdoors.</p>`+
+r.plan.map((x)=>
+`<div class="item ${esc(x.level)}">
+<b>${esc(x.area)}: ${esc(x.action)}</b>
+<span class="why">Why it matters: ${esc(x.impact)}</span>
+</div>`
+).join('');
 }
 
-$('go').onclick = render;
+$('go').onclick=render;
 
-$('fetch').onclick = async () => {
-  const c = $('city').value.trim();
-  const s = $('src');
-  if (!c) {
-    s.textContent = 'Type a city first.';
-    return;
-  }
+$('fetch').onclick=async()=>{
+const c=$('city').value.trim(),s=$('src');
+if(!c){s.textContent='Type a city first.';return;}
 
-  s.textContent = 'Looking up...';
+s.textContent='Looking up...';
 
-  try {
-    const g = await (await fetch(
-      'https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(c)
-    )).json();
+try{
+const g=await(await fetch(
+'https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(c)
+)).json();
 
-    if (!g.results) throw new Error('City not found');
+if(!g.results)throw new Error('City not found');
 
-    const p = g.results[0];
+const p=g.results[0];
 
-    const a = await (await fetch(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.latitude}&longitude=${p.longitude}&current=pm2_5,us_aqi`
-    )).json();
+const a=await(await fetch(
+`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.latitude}&longitude=${p.longitude}&current=pm2_5,us_aqi`
+)).json();
 
-    if (!a.current) throw new Error('Air-quality data unavailable');
+pm=a.current.pm2_5;
+loc=p.name;
+$('aqi').value=Math.round(a.current.us_aqi*(pm>60?1.6:1.0));
 
-    pm = a.current.pm2_5;
-    loc = p.name;
-    $('aqi').value = Math.round(a.current.us_aqi * (pm > 60 ? 1.6 : 1.0));
+s.textContent=`Live PM2.5 ${pm} ug/m3 for ${p.name} (Open-Meteo). Scale adjusted to approximate the India AQI; edit if you know your local value.`;
 
-    s.textContent = `Live PM2.5 ${pm} ug/m3 for ${p.name} (Open-Meteo). Scale adjusted to approximate the India AQI; edit if you know your local value.`;
+render();
 
-    render();
-  } catch(e) {
-    s.innerHTML = '<span class="err">Could not fetch live data: ' +
-      esc(e.message) + '. Enter the AQI manually.</span>';
-  }
+}catch(e){
+s.innerHTML='<span class="err">Could not fetch live data: '+esc(e.message)+'. Enter the AQI manually.</span>';
+}
 };
 
-$('aqi').oninput = () => { pm = null; };
+$('aqi').oninput=()=>{pm=null;};
 
-$('ask').onclick = async () => {
-  const k = $('key').value.trim();
-  const o = $('out');
+$('ask').onclick=async()=>{
+const k=$('key').value.trim(),o=$('out');
 
-  if (!k) {
-    o.innerHTML = '<span class="err">Paste a Gemini API key first.</span>';
-    return;
-  }
+if(!k){
+o.innerHTML='<span class="err">Paste a Gemini API key first.</span>';
+return;
+}
 
-  if (!last) render();
-  o.textContent = 'Thinking...';
+if(!last)render();
 
-  const prompt = `You are an urban air-quality coach for Indian families. Location: ${loc}. AQI ${last.aqi} (${last.band}). Household: ${JSON.stringify(profile())}. Base plan: ${JSON.stringify(last.plan)}. Question: ${$('q').value || 'Summarise my day in 5 short bullet points.'}. Be practical, cite the impact of each choice, avoid medical diagnosis, under 180 words.`;
+o.textContent='Thinking...';
 
-  try {
-    const r = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
-      {
-        method:'POST',
-        signal:AbortSignal.timeout(30000),
-        headers:{
-          'Content-Type':'application/json',
-          'x-goog-api-key':k
-        },
-        body:JSON.stringify({
-          contents:[{parts:[{text:prompt}]}]
-        })
-      }
-    );
+const prompt=`You are an urban air-quality coach for Indian families. Location: ${loc}. AQI ${last.aqi} (${last.band}). Household: ${JSON.stringify(profile())}. Base plan: ${JSON.stringify(last.plan)}. Question: ${$('q').value||'Summarise my day in 5 short bullet points.'}. Be practical, cite the impact of each choice, avoid medical diagnosis, under 180 words.`;
 
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error?.message || r.status);
+try{
+const response=await fetch(
+'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+{
+method:'POST',
+signal:AbortSignal.timeout(30000),
+headers:{
+'Content-Type':'application/json',
+'x-goog-api-key':k
+},
+body:JSON.stringify({
+contents:[{parts:[{text:prompt}]}]
+})
+}
+);
 
-    o.textContent = d.candidates[0].content.parts[0].text;
-  } catch(e) {
-    o.innerHTML = '<span class="err">Gemini request failed: ' +
-      esc(e.message) + '</span>';
-  }
+const d=await response.json();
+
+if(!response.ok)throw new Error(d.error?.message||response.status);
+
+o.textContent=d.candidates[0].content.parts[0].text;
+
+}catch(e){
+o.innerHTML='<span class="err">Gemini request failed: '+esc(e.message)+'</span>';
+}
 };
 
 render();
