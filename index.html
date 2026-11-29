@@ -1,1465 +1,1331 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#d4f0e4">
-<title>AirWise – Know what you're breathing</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f8f2">
+<title>AirWise — Your Personal Air Quality Assistant</title>
 
 <style>
 :root {
-  --paper:#f4f8f6;
-  --card:#ffffff;
-  --text:#16231f;
-  --muted:#5a6b66;
-  --line:#dbe6e1;
-  --accent:#0f6e5a;
-  --bg1:#d4f0e4;
-  --bg2:#eaf6fb;
-  --hero-ink:#10261f;
-  --dot:15,110,90;
-  --head:'Bricolage Grotesque',system-ui,sans-serif;
-  --body:'Figtree',system-ui,sans-serif;
+  --bg: #f4f8f2;
+  --surface: #ffffff;
+  --surface-soft: #edf4eb;
+  --ink: #18352d;
+  --muted: #71847a;
+  --green: #247b55;
+  --green-dark: #185d40;
+  --lime: #d9efb4;
+  --border: #e0e9df;
+  --orange: #e99545;
+  --red: #d85c52;
+  --shadow: 0 12px 35px rgba(36, 75, 53, .07);
+  --radius: 22px;
 }
 
-@media(prefers-color-scheme:dark) {
-  :root {
-    --paper:#0f1715;
-    --card:#16211e;
-    --text:#e7f1ed;
-    --muted:#93a8a1;
-    --line:#25352f;
-    --accent:#5fd1b3;
-  }
-}
+* { box-sizing: border-box; }
 
-body[data-level="0"] {--bg1:#d4f0e4;--bg2:#eaf6fb;--dot:15,110,90;--hero-ink:#10261f}
-body[data-level="1"] {--bg1:#e3f0c8;--bg2:#f3f8dc;--dot:90,125,30}
-body[data-level="2"] {--bg1:#fbe7a8;--bg2:#fdf3d4;--dot:160,110,10}
-body[data-level="3"] {--bg1:#f5be8a;--bg2:#fbdcc0;--dot:170,80,20}
-body[data-level="4"] {--bg1:#b9776a;--bg2:#d9a597;--dot:90,25,20;--hero-ink:#2a0f0b}
-body[data-level="5"] {--bg1:#4b3b3d;--bg2:#7b6258;--dot:255,225,205;--hero-ink:#fff4ec}
-
-* {
-  box-sizing:border-box;
-  margin:0;
-}
-
-html {scroll-behavior:smooth}
+html { scroll-behavior: smooth; }
 
 body {
-  font-family:var(--body);
-  background:var(--paper);
-  color:var(--text);
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
+  margin: 0;
+  background:
+    radial-gradient(circle at 90% 0%, #e1f0d8 0, transparent 28%),
+    var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
 }
+
+button, input, select, textarea { font: inherit; }
+
+button { cursor: pointer; }
+
+a { color: inherit; }
 
 :focus-visible {
-  outline:3px solid var(--accent);
-  outline-offset:3px;
-  border-radius:6px;
+  outline: 3px solid #e99b4c;
+  outline-offset: 3px;
 }
 
-.skip {
-  position:absolute;
-  left:-999px;
-  top:8px;
-  background:var(--text);
-  color:var(--paper);
-  padding:8px 14px;
-  border-radius:8px;
-  z-index:20;
+.topbar {
+  max-width: 1180px;
+  margin: auto;
+  padding: 22px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
 }
 
-.skip:focus {left:8px}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 850;
+  font-size: 1.35rem;
+  letter-spacing: -.6px;
+}
 
-/* HERO */
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  font-size: 22px;
+}
+
+.top-pill {
+  background: #e4f2df;
+  color: var(--green-dark);
+  border: 1px solid #d2e7ca;
+  border-radius: 50px;
+  padding: 8px 14px;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+main {
+  max-width: 1180px;
+  padding: 10px 24px 70px;
+  margin: auto;
+}
 
 .hero {
-  position:relative;
-  min-height:100vh;
-  min-height:100svh;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  background:linear-gradient(170deg,var(--bg1),var(--bg2));
-  color:var(--hero-ink);
-  transition:background .9s,color .9s;
+  position: relative;
+  overflow: hidden;
+  padding: 46px;
+  border-radius: 30px;
+  background: linear-gradient(120deg, #174f3b, #277b54 65%, #4a9a68);
+  color: white;
+  box-shadow: var(--shadow);
 }
 
-#sky {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
+.hero::after {
+  content: "🌿";
+  position: absolute;
+  right: 6%;
+  top: 10px;
+  font-size: clamp(100px, 18vw, 190px);
+  opacity: .15;
+  transform: rotate(-18deg);
+  pointer-events: none;
 }
 
-nav {
-  position:relative;
-  z-index:2;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:22px clamp(20px,5vw,64px);
-}
-
-.logo {
-  font:800 1.5rem var(--head);
-  letter-spacing:-.02em;
-  color:inherit;
-  text-decoration:none;
-}
-
-nav a:not(.logo) {
-  color:inherit;
-  text-decoration:none;
-  font-weight:500;
-  margin-left:22px;
-  opacity:.8;
-}
-
-nav a:hover {opacity:1}
-
-.hero-body {
-  position:relative;
-  z-index:2;
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  padding:0 clamp(20px,5vw,64px) 8vh;
-  max-width:1100px;
+.eyebrow {
+  color: #d8efc8;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
 }
 
 .hero h1 {
-  font:800 clamp(2.4rem,7vw,5.4rem)/1 var(--head);
-  letter-spacing:-.035em;
-  max-width:12ch;
+  max-width: 650px;
+  margin: 12px 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -1.8px;
 }
 
-.hero p.sub {
-  margin-top:18px;
-  font-size:1.15rem;
-  max-width:42ch;
-  opacity:.85;
+.hero p {
+  max-width: 570px;
+  color: #e1f0e5;
+  font-size: 1.02rem;
+  margin-bottom: 0;
 }
 
-.search {
-  display:flex;
-  gap:10px;
-  margin-top:30px;
-  max-width:520px;
-  background:rgba(255,255,255,.85);
-  padding:7px;
-  border-radius:999px;
-  box-shadow:0 10px 40px rgba(0,0,0,.12);
+.hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+  padding: 9px 14px;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 50px;
+  font-size: .85rem;
 }
 
-.search input {
-  flex:1;
-  min-width:0;
-  border:0;
-  background:transparent;
-  font:500 1.05rem var(--body);
-  padding:10px 18px;
-  color:#16231f;
+.section-heading {
+  margin: 38px 0 18px;
 }
 
-.search input:focus-visible {outline:none}
-
-.search:focus-within {
-  outline:3px solid var(--accent);
+.section-heading h2 {
+  font-size: 1.55rem;
+  margin: 0 0 5px;
+  letter-spacing: -.5px;
 }
 
-.search button {
-  border:0;
-  background:#16231f;
-  color:white;
-  font:600 1rem var(--body);
-  padding:12px 24px;
-  border-radius:999px;
-  cursor:pointer;
+.section-heading p {
+  color: var(--muted);
+  margin: 0;
 }
 
-.search button:hover {background:#0f6e5a}
-
-.reading {
-  display:flex;
-  align-items:flex-end;
-  gap:18px;
-  flex-wrap:wrap;
-  margin-top:44px;
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 25px;
+  box-shadow: var(--shadow);
 }
 
-.aqi {
-  font:800 clamp(4.5rem,15vw,10rem)/.85 var(--head);
-  letter-spacing:-.05em;
-  font-variant-numeric:tabular-nums;
+.location-card {
+  margin-top: 25px;
 }
 
-.reading .meta {padding-bottom:8px}
-
-.badge {
-  display:inline-block;
-  font-weight:600;
-  padding:5px 14px;
-  border-radius:999px;
-  background:var(--hero-ink);
-  color:var(--bg2);
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.reading .meta p {
-  margin-top:8px;
-  max-width:34ch;
+.card-title .emoji {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-soft);
+  border-radius: 14px;
+  font-size: 21px;
 }
 
-.scroll {
-  position:absolute;
-  z-index:2;
-  bottom:22px;
-  left:50%;
-  transform:translateX(-50%);
-  color:inherit;
-  font-size:.9rem;
-  opacity:.7;
-  text-decoration:none;
+.card-title h3 {
+  margin: 0;
+  font-size: 1.08rem;
 }
 
-/* GENERAL SECTIONS */
-
-main section {
-  max-width:1100px;
-  margin:0 auto;
-  padding:clamp(56px,9vw,110px) clamp(20px,5vw,64px) 0;
+.card-title p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: .85rem;
 }
 
-h2 {
-  font:800 clamp(1.8rem,4vw,2.8rem)/1.1 var(--head);
-  letter-spacing:-.025em;
+.location-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
 }
 
-.lead {
-  color:var(--muted);
-  margin-top:10px;
-  max-width:56ch;
+input[type="text"],
+input[type="number"],
+input[type="password"],
+textarea,
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--ink);
+  background: #fbfdf9;
+  outline: none;
 }
 
-.stats {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:0;
-  margin-top:34px;
-  border-top:1px solid var(--line);
+input:focus, select:focus, textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(36,123,85,.1);
 }
 
-.stat {
-  padding:24px 24px 24px 0;
-  border-bottom:1px solid var(--line);
+.field-label {
+  display: block;
+  margin: 17px 0 7px;
+  font-size: .9rem;
+  font-weight: 750;
 }
 
-.stat b {
-  display:block;
-  font:800 2.6rem/1 var(--head);
-  letter-spacing:-.03em;
+.primary-btn {
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 20px;
+  color: white;
+  background: var(--green);
+  font-weight: 800;
+  transition: .2s ease;
 }
 
-.stat span {
-  color:var(--muted);
-  font-size:.95rem;
+.primary-btn:hover {
+  background: var(--green-dark);
+  transform: translateY(-1px);
 }
 
-/* PERSONALIZATION */
-
-.profile-section {margin-top:30px}
-
-.profile-heading {
-  font:800 1.2rem var(--head);
-  margin-top:32px;
-  margin-bottom:12px;
+.secondary-btn {
+  min-height: 46px;
+  padding: 10px 17px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--green-dark);
+  font-weight: 750;
 }
 
-.profile-description {
-  color:var(--muted);
-  font-size:.92rem;
-  margin-bottom:12px;
+.status {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .86rem;
 }
 
-.who {
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-top:14px;
+.status.error { color: #bb4037; }
+.status.success { color: var(--green-dark); }
+
+.aqi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+  margin-top: 20px;
 }
 
-.who label {
-  cursor:pointer;
-  user-select:none;
-  position:relative;
+.aqi-box {
+  background: var(--surface-soft);
+  border-radius: 16px;
+  padding: 17px;
 }
 
-.who input {
-  position:absolute;
-  opacity:0;
-  width:1px;
-  height:1px;
+.aqi-box span {
+  display: block;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
 }
 
-.who span {
-  display:inline-block;
-  padding:11px 18px;
-  border:1.5px solid var(--line);
-  border-radius:999px;
-  font-weight:500;
-  background:var(--card);
-  color:var(--text);
-  transition:.2s ease;
+.aqi-box strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 1.7rem;
+  letter-spacing: -.7px;
 }
 
-.who label:hover span {
-  border-color:var(--accent);
-  transform:translateY(-2px);
+.aqi-box small {
+  color: var(--muted);
 }
 
-.who input:checked + span {
-  background:var(--accent);
-  border-color:var(--accent);
-  color:white;
-  box-shadow:0 4px 12px rgba(15,110,90,.15);
+.aqi-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: end;
+  margin-top: 18px;
 }
 
-.who input:focus-visible + span {
-  outline:3px solid var(--accent);
-  outline-offset:3px;
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
 }
 
-/* PERSONALIZED CARDS */
+.profile-card {
+  min-width: 0;
+}
 
-.plan {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));
-  gap:16px;
-  margin-top:28px;
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 67px;
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  background: #fcfefa;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.choice:hover {
+  border-color: #9bc9a5;
+  background: #f4faf1;
+  transform: translateY(-1px);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--green);
+  background: #eaf5e7;
+  box-shadow: 0 0 0 2px rgba(36,123,85,.08);
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+
+.choice-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choice-content strong {
+  font-size: .88rem;
+  line-height: 1.3;
+}
+
+.choice-content small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.3;
+}
+
+.radio-grid .choice {
+  min-height: 73px;
+}
+
+.facility-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.generate-area {
+  margin-top: 24px;
+  padding: 25px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #e5f2df, #f2f8ed);
+  border: 1px solid #d8e9d2;
+  text-align: center;
+}
+
+.generate-area h3 {
+  margin: 0 0 5px;
+  font-size: 1.2rem;
+}
+
+.generate-area p {
+  color: var(--muted);
+  margin: 0 0 17px;
+  font-size: .9rem;
+}
+
+.generate-btn {
+  min-width: min(100%, 300px);
+  min-height: 56px;
+  border-radius: 15px;
+  font-size: 1rem;
+  box-shadow: 0 8px 18px rgba(36,123,85,.18);
+}
+
+.plan-section {
+  margin-top: 38px;
+  scroll-margin-top: 20px;
+}
+
+.plan-placeholder {
+  text-align: center;
+  padding: 38px 20px;
+  background: white;
+  border: 1px dashed #bfd4bd;
+  border-radius: 20px;
+}
+
+.plan-placeholder .big-icon {
+  font-size: 42px;
+}
+
+.plan-placeholder h3 {
+  margin: 8px 0 4px;
+}
+
+.plan-placeholder p {
+  max-width: 460px;
+  margin: auto;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.plan-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 23px;
+  border-radius: 20px;
+  background: #eaf4e5;
+  margin-bottom: 18px;
+}
+
+.plan-summary h3 {
+  margin: 0 0 5px;
+  font-size: 1.25rem;
+}
+
+.plan-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.plan-score {
+  text-align: center;
+  min-width: 92px;
+}
+
+.plan-score strong {
+  display: block;
+  font-size: 2.3rem;
+  line-height: 1.1;
+}
+
+.plan-score span {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.plan-list {
+  display: grid;
+  gap: 12px;
 }
 
 .tip {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-left:5px solid var(--c,var(--accent));
-  border-radius:14px;
-  padding:20px;
-  transition:transform .2s,box-shadow .2s;
+  display: grid;
+  grid-template-columns: 43px 1fr;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: white;
 }
 
-.tip:hover {
-  transform:translateY(-3px);
-  box-shadow:0 8px 24px rgba(0,0,0,.06);
+.tip-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--surface-soft);
+  font-size: 20px;
 }
 
-.tip h3 {
-  font:800 1.1rem var(--head);
+.tip h4 {
+  margin: 0 0 4px;
+  font-size: .98rem;
 }
 
-.tip p {margin-top:8px}
-
-.tip small {
-  display:block;
-  margin-top:12px;
-  color:var(--muted);
-  line-height:1.5;
+.tip p {
+  margin: 0;
+  font-size: .9rem;
 }
 
-.tip .tip-icon {
-  font-size:1.5rem;
-  margin-bottom:10px;
+.tip .why {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .82rem;
 }
 
-/* AI SECTION */
+.tip.high { border-left: 4px solid var(--red); }
+.tip.mid { border-left: 4px solid var(--orange); }
+.tip.low { border-left: 4px solid #7dbb80; }
 
-.ask {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:clamp(22px,4vw,40px);
-  margin-top:28px;
+.ai-card { margin-top: 38px; }
+
+.ai-card textarea {
+  min-height: 95px;
+  resize: vertical;
 }
 
-.ask label {
-  display:block;
-  font-weight:600;
-  margin:16px 0 6px;
+.ai-output {
+  margin-top: 15px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  white-space: pre-wrap;
+  font-size: .92rem;
 }
 
-.ask input,.ask textarea {
-  width:100%;
-  font:inherit;
-  padding:12px 14px;
-  border:1.5px solid var(--line);
-  border-radius:12px;
-  background:var(--paper);
-  color:var(--text);
-}
-
-.ask button {
-  margin-top:16px;
-  border:0;
-  background:var(--accent);
-  color:white;
-  font:600 1rem var(--body);
-  padding:12px 26px;
-  border-radius:999px;
-  cursor:pointer;
-}
-
-.ask button:disabled {
-  opacity:.5;
-  cursor:wait;
-}
-
-#answer {
-  margin-top:20px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
+.ai-output:empty { display: none; }
 
 footer {
-  max-width:1100px;
-  margin:0 auto;
-  padding:70px clamp(20px,5vw,64px) 40px;
-  color:var(--muted);
-  font-size:.9rem;
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-size: .82rem;
 }
 
-.sr {
-  position:absolute;
-  width:1px;
-  height:1px;
-  overflow:hidden;
-  clip:rect(0 0 0 0);
+.hidden { display: none !important; }
+
+@media (max-width: 760px) {
+  main { padding: 5px 16px 45px; }
+  .topbar { padding: 16px; }
+  .hero { padding: 30px 24px; }
+  .profile-grid { grid-template-columns: 1fr; }
+  .aqi-grid { grid-template-columns: 1fr 1fr; }
+  .aqi-grid .aqi-box:last-child { grid-column: span 2; }
 }
 
-@media(max-width:600px) {
-  nav {padding:18px 20px}
-  nav a:not(.logo) {margin-left:10px;font-size:.85rem}
-  .search {border-radius:18px}
-  .search button {padding:11px 16px}
-  .reading {margin-top:32px}
-  .who span {font-size:.9rem;padding:9px 13px}
+@media (max-width: 480px) {
+  .location-row { grid-template-columns: 1fr; }
+  .location-row button { width: 100%; }
+  .choice-grid { grid-template-columns: 1fr; }
+  .facility-grid { grid-template-columns: 1fr; }
+  .aqi-input-row { grid-template-columns: 1fr; }
+  .plan-summary { align-items: flex-start; }
 }
 
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    transition:none!important;
-    scroll-behavior:auto!important;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
 </head>
 
-<body data-level="0">
+<body>
 
-<a class="skip" href="#plan">Skip to your plan</a>
-
-<header class="hero">
-  <canvas id="sky" aria-hidden="true"></canvas>
-
-  <nav>
-    <a class="logo" href="#">AirWise</a>
-    <div>
-      <a href="#numbers">Numbers</a>
-      <a href="#plan">My Plan</a>
-      <a href="#ask">Ask AI</a>
-    </div>
-  </nav>
-
-  <div class="hero-body">
-    <h1>What are you breathing today?</h1>
-
-    <p class="sub">
-      Type your city. See the air, what it means for you,
-      and what to do about it.
-    </p>
-
-    <form class="search" id="form" role="search">
-      <label for="city" class="sr">City</label>
-      <input id="city" value="Delhi" autocomplete="off"
-        placeholder="Search a city">
-      <button type="submit">Check air</button>
-    </form>
-
-    <div class="reading" aria-live="polite">
-      <div class="aqi" id="aqi">–</div>
-      <div class="meta">
-        <span class="badge" id="cat">Loading…</span>
-        <p id="where">Fetching live data</p>
-      </div>
-    </div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🌿</div>
+    AirWise
   </div>
-
-  <a class="scroll" href="#numbers">Scroll for your plan ↓</a>
+  <div class="top-pill">Your personal air assistant</div>
 </header>
 
 <main>
 
-  <!-- AIR QUALITY INFORMATION -->
-
-  <section id="numbers">
-    <h2>The numbers behind the number</h2>
-
-    <p class="lead">
-      PM2.5 particles are about 30 times thinner than a human hair.
-      They can travel deep into your lungs and are a major concern
-      for air quality.
+  <section class="hero">
+    <div class="eyebrow">Breathe better. Live better.</div>
+    <h1>Make every breath a little safer.</h1>
+    <p>
+      Understand the air around you and get practical recommendations
+      based on your household, daily habits and local pollution levels.
     </p>
+    <div class="hero-note">🌍 Live air quality · Personalized guidance · AI assistant</div>
+  </section>
 
-    <div class="stats">
-      <div class="stat">
-        <b id="pm25">–</b>
-        <span>PM2.5, µg/m³</span>
+  <section class="card location-card">
+    <div class="card-title">
+      <div class="emoji">📍</div>
+      <div>
+        <h3>Check your local air quality</h3>
+        <p>Enter a city to retrieve the latest available air-quality reading.</p>
       </div>
+    </div>
 
-      <div class="stat">
-        <b id="pm10">–</b>
-        <span>PM10, µg/m³</span>
+    <div class="location-row">
+      <input id="city" type="text" placeholder="Enter a city — e.g. Hyderabad">
+      <button class="primary-btn" id="fetch" type="button">Get live AQI ↗</button>
+    </div>
+
+    <p class="status" id="src" aria-live="polite">No live reading loaded yet.</p>
+
+    <div class="aqi-grid">
+      <div class="aqi-box">
+        <span>Air Quality Index</span>
+        <strong id="aqi-display">—</strong>
+        <small id="aqi-band">Waiting for data</small>
       </div>
-
-      <div class="stat">
-        <b id="no2">–</b>
-        <span>Nitrogen dioxide, µg/m³</span>
+      <div class="aqi-box">
+        <span>PM2.5</span>
+        <strong id="pm-display">—</strong>
+        <small>µg/m³</small>
       </div>
+      <div class="aqi-box">
+        <span>Exposure estimate</span>
+        <strong id="cig-display">—</strong>
+        <small>cigarette-equivalent*</small>
+      </div>
+    </div>
 
-      <div class="stat">
-        <b id="cig">–</b>
-        <span>Approximate cigarette equivalence</span>
+    <div class="aqi-input-row">
+      <div>
+        <label class="field-label" for="aqi">Or enter AQI manually</label>
+        <input id="aqi" type="number" min="0" max="500" placeholder="Enter AQI (0–500)">
+      </div>
+      <div>
+        <label class="field-label" for="pm-manual">PM2.5 (optional)</label>
+        <input id="pm-manual" type="number" min="0" step="0.1" placeholder="Enter PM2.5">
       </div>
     </div>
   </section>
 
-  <!-- PERSONALIZED PLAN -->
+  <div class="section-heading">
+    <h2>Build your personal air quality plan</h2>
+    <p>Your answers help AirWise choose recommendations that fit your everyday life.</p>
+  </div>
 
-  <section id="plan">
+  <section class="profile-grid">
 
-    <h2>Your personal air quality plan</h2>
-
-    <p class="lead">
-      Tell AirWise about your household, cooking habits,
-      travel and home facilities. Your recommendations
-      will automatically update based on your selections
-      and the current pollution level.
-    </p>
-
-    <div class="profile-section">
-
-      <!-- HOUSEHOLD -->
-
-      <h3 class="profile-heading">👨‍👩‍👧 Who is at home?</h3>
-
-      <p class="profile-description">
-        Select everyone whose needs should be considered.
-      </p>
-
-      <div class="who" role="group" aria-label="Household members">
-
-        <label>
-          <input type="checkbox" id="kids">
-          <span>👶 Children under 12</span>
-        </label>
-
-        <label>
-          <input type="checkbox" id="elders">
-          <span>👴 Adults over 60</span>
-        </label>
-
-        <label>
-          <input type="checkbox" id="lung">
-          <span>🫁 Asthma / Heart / Lung condition</span>
-        </label>
-
+    <div class="card profile-card">
+      <div class="card-title">
+        <div class="emoji">👨‍👩‍👧</div>
+        <div>
+          <h3>Who is at home?</h3>
+          <p>Select everyone whose needs should be considered.</p>
+        </div>
       </div>
 
-      <!-- COOKING FUEL -->
-
-      <h3 class="profile-heading">🍳 What cooking fuel do you use?</h3>
-
-      <p class="profile-description">
-        Choose your primary cooking fuel.
-      </p>
-
-      <div class="who" role="group" aria-label="Cooking fuel">
-
-        <label>
-          <input type="radio" name="fuel" value="lpg" checked>
-          <span>🔥 LPG Gas</span>
+      <div class="choice-grid">
+        <label class="choice">
+          <input type="checkbox" id="children">
+          <span class="choice-content">
+            <strong>Children under 12</strong>
+            <small>Growing lungs need extra care</small>
+          </span>
         </label>
 
-        <label>
-          <input type="radio" name="fuel" value="png">
-          <span>PNG Gas</span>
+        <label class="choice">
+          <input type="checkbox" id="elderly">
+          <span class="choice-content">
+            <strong>Adults over 60</strong>
+            <small>Older family members</small>
+          </span>
         </label>
 
-        <label>
-          <input type="radio" name="fuel" value="electric">
-          <span>⚡ Electric / Induction</span>
+        <label class="choice">
+          <input type="checkbox" id="asthma">
+          <span class="choice-content">
+            <strong>Asthma or heart/lung condition</strong>
+            <small>Consider respiratory sensitivity</small>
+          </span>
         </label>
+      </div>
+    </div>
 
-        <label>
-          <input type="radio" name="fuel" value="wood">
-          <span>🪵 Wood</span>
-        </label>
-
-        <label>
-          <input type="radio" name="fuel" value="coal">
-          <span>Coal</span>
-        </label>
-
-        <label>
-          <input type="radio" name="fuel" value="kerosene">
-          <span>Kerosene</span>
-        </label>
-
+    <div class="card profile-card">
+      <div class="card-title">
+        <div class="emoji">🍳</div>
+        <div>
+          <h3>What cooking fuel do you use?</h3>
+          <p>Choose your primary cooking fuel.</p>
+        </div>
       </div>
 
-      <!-- TRAVEL -->
-
-      <h3 class="profile-heading">🚗 How do you usually travel?</h3>
-
-      <p class="profile-description">
-        Select your most common mode of transportation.
-      </p>
-
-      <div class="who" role="group" aria-label="Travel method">
-
-        <label>
-          <input type="radio" name="travel" value="walk">
-          <span>🚶 Walking</span>
+      <div class="choice-grid radio-grid">
+        <label class="choice">
+          <input type="radio" name="cooking" value="lpg" checked>
+          <span class="choice-content">
+            <strong>LPG cylinder</strong>
+            <small>Gas stove</small>
+          </span>
         </label>
 
-        <label>
-          <input type="radio" name="travel" value="cycle">
-          <span>🚲 Cycling</span>
+        <label class="choice">
+          <input type="radio" name="cooking" value="induction">
+          <span class="choice-content">
+            <strong>Electric / induction</strong>
+            <small>Electric cooking</small>
+          </span>
         </label>
 
-        <label>
-          <input type="radio" name="travel" value="bike">
-          <span>🏍️ Bike</span>
+        <label class="choice">
+          <input type="radio" name="cooking" value="wood">
+          <span class="choice-content">
+            <strong>Wood / coal / dung cakes</strong>
+            <small>Solid-fuel cooking</small>
+          </span>
         </label>
 
-        <label>
-          <input type="radio" name="travel" value="car">
-          <span>🚗 Car</span>
+        <label class="choice">
+          <input type="radio" name="cooking" value="other">
+          <span class="choice-content">
+            <strong>Other / mixed fuels</strong>
+            <small>More than one fuel type</small>
+          </span>
         </label>
+      </div>
+    </div>
 
-        <label>
-          <input type="radio" name="travel" value="bus">
-          <span>🚌 Bus</span>
-        </label>
-
-        <label>
-          <input type="radio" name="travel" value="metro">
-          <span>🚇 Metro</span>
-        </label>
-
+    <div class="card profile-card">
+      <div class="card-title">
+        <div class="emoji">🚗</div>
+        <div>
+          <h3>How do you usually travel?</h3>
+          <p>Select your most common mode of transportation.</p>
+        </div>
       </div>
 
-      <!-- HOME FACILITIES -->
+      <div class="choice-grid radio-grid">
+        <label class="choice">
+          <input type="radio" name="commute" value="car" checked>
+          <span class="choice-content">
+            <strong>Car / taxi</strong>
+            <small>Private vehicle</small>
+          </span>
+        </label>
 
-      <h3 class="profile-heading">🏠 What facilities do you have?</h3>
+        <label class="choice">
+          <input type="radio" name="commute" value="bike">
+          <span class="choice-content">
+            <strong>Two-wheeler</strong>
+            <small>Bike or scooter</small>
+          </span>
+        </label>
 
-      <p class="profile-description">
-        Select the facilities available in your home.
-      </p>
+        <label class="choice">
+          <input type="radio" name="commute" value="transit">
+          <span class="choice-content">
+            <strong>Bus / metro / train</strong>
+            <small>Public transportation</small>
+          </span>
+        </label>
 
-      <div class="who" role="group" aria-label="Home facilities">
+        <label class="choice">
+          <input type="radio" name="commute" value="walk">
+          <span class="choice-content">
+            <strong>Walk / cycle</strong>
+            <small>Active travel</small>
+          </span>
+        </label>
 
-        <label>
+        <label class="choice">
+          <input type="radio" name="commute" value="home">
+          <span class="choice-content">
+            <strong>Mostly at home</strong>
+            <small>Very little daily travel</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card profile-card">
+      <div class="card-title">
+        <div class="emoji">🏠</div>
+        <div>
+          <h3>What facilities do you have?</h3>
+          <p>Select the facilities available in your home.</p>
+        </div>
+      </div>
+
+      <div class="choice-grid facility-grid">
+        <label class="choice">
           <input type="checkbox" id="purifier">
-          <span>🌬️ Air purifier</span>
+          <span class="choice-content">
+            <strong>Air purifier</strong>
+            <small>HEPA or particle filter</small>
+          </span>
         </label>
 
-        <label>
+        <label class="choice">
           <input type="checkbox" id="exhaust">
-          <span>💨 Kitchen exhaust fan</span>
+          <span class="choice-content">
+            <strong>Kitchen exhaust fan</strong>
+            <small>Removes cooking fumes</small>
+          </span>
         </label>
 
-        <label>
-          <input type="checkbox" id="ventilation">
-          <span>🪟 Good home ventilation</span>
+        <label class="choice">
+          <input type="checkbox" id="ac">
+          <span class="choice-content">
+            <strong>Air conditioner</strong>
+            <small>With recirculation mode</small>
+          </span>
         </label>
 
+        <label class="choice">
+          <input type="checkbox" id="sealed">
+          <span class="choice-content">
+            <strong>Doors and windows seal well</strong>
+            <small>Limited outdoor air leakage</small>
+          </span>
+        </label>
       </div>
-
     </div>
-
-    <!-- DYNAMIC RECOMMENDATIONS -->
-
-    <h3 class="profile-heading">
-      🌿 Your recommended action plan
-    </h3>
-
-    <p class="profile-description" id="planStatus" aria-live="polite">
-      Waiting for live air quality information...
-    </p>
-
-    <div class="plan" id="tips" aria-live="polite"></div>
 
   </section>
 
-  <!-- GEMINI AI -->
-
-  <section id="ask">
-
-    <h2>Ask AI</h2>
-
-    <p class="lead">
-      Have questions about today's air quality?
-      Ask Gemini for simple explanations and practical suggestions.
+  <section class="generate-area">
+    <h3>Ready to get your recommendations?</h3>
+    <p>AirWise will combine your air quality reading and household choices.</p>
+    <button class="primary-btn generate-btn" id="go" type="button">
+      ✨ Generate my suggestions
+    </button>
+    <p class="status" id="generate-status" aria-live="polite">
+      Select your options, then click the button.
     </p>
+  </section>
 
-    <div class="ask">
-
-      <label for="key">Gemini API key</label>
-
-      <input id="key" type="password"
-        autocomplete="off"
-        placeholder="Paste your Google AI Studio API key">
-
-      <label for="q">Your question</label>
-
-      <textarea id="q" rows="3">What are the most important precautions I should take today?</textarea>
-
-      <button id="askBtn">Ask Gemini ✨</button>
-
-      <div id="answer" aria-live="polite"></div>
-
+  <section class="plan-section" id="plan">
+    <div class="section-heading">
+      <h2>🌿 Your recommended action plan</h2>
+      <p>Practical steps based on your current air quality and selected options.</p>
     </div>
 
+    <div id="plan-output" aria-live="polite">
+      <div class="plan-placeholder">
+        <div class="big-icon">🌱</div>
+        <h3>Your plan is waiting</h3>
+        <p>Load live air quality or enter an AQI value. Then click “Generate my suggestions” to see your personalized recommendations.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card ai-card">
+    <div class="card-title">
+      <div class="emoji">🤖</div>
+      <div>
+        <h3>Ask the AirWise AI assistant</h3>
+        <p>Ask questions about your air quality and daily precautions.</p>
+      </div>
+    </div>
+
+    <label class="field-label" for="key">Google Gemini API key (optional)</label>
+    <input id="key" type="password" autocomplete="off" placeholder="Paste your Gemini API key">
+
+    <p class="status">
+      Your key is not saved by AirWise. It is sent to Google's Gemini API when you ask a question.
+    </p>
+
+    <label class="field-label" for="q">What would you like to know?</label>
+    <textarea id="q" placeholder="Example: What precautions should my family take today?"></textarea>
+
+    <button class="primary-btn" id="ask" type="button" style="margin-top:13px">
+      Ask AI ✨
+    </button>
+
+    <div class="ai-output" id="out" aria-live="polite"></div>
   </section>
 
 </main>
 
 <footer>
-  Air data from Open-Meteo. The index is estimated from PM2.5
-  using India's CPCB breakpoints. The cigarette comparison is
-  approximate (22 µg/m³ ≈ 1 cigarette). This application provides
-  general environmental guidance, not medical advice.
+  <p>
+    General guidance, not medical advice. If you have a medical condition,
+    follow your healthcare professional's advice.
+  </p>
+  <p>
+    Live air-quality data: Open-Meteo.
+    *Cigarette-equivalent is a rough exposure comparison, not a health-risk measurement.
+  </p>
+  <p>AirWise · Breathe better. Live better. 🌿</p>
 </footer>
 
+<script src="advice.js"></script>
+
 <script>
-
-/* ELEMENT HELPER */
-
 const $ = id => document.getElementById(id);
 
-/* AIR QUALITY DATA */
+let pm = null;
+let locationName = "your area";
+let lastPlan = null;
+let liveDataLoaded = false;
 
-const CATS = [
-  'Good',
-  'Satisfactory',
-  'Moderate',
-  'Poor',
-  'Very poor',
-  'Severe'
-];
+const escapeHTML = value =>
+  String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 
-const COLORS = [
-  '#2f9e63',
-  '#7aa82a',
-  '#d9a21b',
-  '#e07a2f',
-  '#c9402f',
-  '#7a2430'
-];
-
-const BP = [
-  [0,30,0,50],
-  [30,60,51,100],
-  [60,90,101,200],
-  [90,120,201,300],
-  [120,250,301,400],
-  [250,380,401,500]
-];
-
-let state = {
-  pm:null,
-  city:'',
-  level:null,
-  aqi:null
-};
-
-/* CALCULATE ESTIMATED AQI */
-
-function toAqi(pm) {
-
-  pm = Math.max(0,Math.min(pm,380));
-
-  for(let i=0;i<BP.length;i++) {
-
-    const [lo,hi,a,b] = BP[i];
-
-    if(pm<=hi) {
-
-      return {
-        aqi:Math.round(
-          a+(b-a)*(pm-lo)/(hi-lo)
-        ),
-        level:i
-      };
-
-    }
-
-  }
-
-  return {aqi:500,level:5};
+function selectedRadio(name) {
+  const selected = document.querySelector(`input[name="${name}"]:checked`);
+  return selected ? selected.value : "";
 }
 
-/* LOAD LIVE CITY DATA */
+function getProfile() {
+  return {
+    aqi: Number($("aqi").value),
+    pm25: pm !== null ? pm : (
+      $("pm-manual").value !== "" ? Number($("pm-manual").value) : null
+    ),
+    children: $("children").checked,
+    elderly: $("elderly").checked,
+    asthma: $("asthma").checked,
+    purifier: $("purifier").checked,
+    exhaust: $("exhaust").checked,
+    ac: $("ac").checked,
+    sealed: $("sealed").checked,
+    commute: selectedRadio("commute"),
+    cooking: selectedRadio("cooking")
+  };
+}
 
-async function load(name) {
+function getBand(aqi) {
+  if (aqi <= 50) return "Good";
+  if (aqi <= 100) return "Satisfactory";
+  if (aqi <= 200) return "Moderate";
+  if (aqi <= 300) return "Poor";
+  if (aqi <= 400) return "Very poor";
+  return "Severe";
+}
 
-  $('cat').textContent='Loading...';
-  $('where').textContent='Fetching live data...';
+function updateAQIDisplay() {
+  const aqi = Number($("aqi").value);
+
+  if ($("aqi").value === "" || !Number.isFinite(aqi)) {
+    $("aqi-display").textContent = "—";
+    $("aqi-band").textContent = "Waiting for data";
+    return;
+  }
+
+  $("aqi-display").textContent = Math.round(aqi);
+  $("aqi-band").textContent = getBand(aqi);
+
+  if (pm !== null) {
+    $("pm-display").textContent = Number(pm).toFixed(1);
+    $("cig-display").textContent = (pm / 22).toFixed(1);
+  } else if ($("pm-manual").value !== "") {
+    const manualPM = Number($("pm-manual").value);
+    $("pm-display").textContent = manualPM.toFixed(1);
+    $("cig-display").textContent = (manualPM / 22).toFixed(1);
+  } else {
+    $("pm-display").textContent = "—";
+    $("cig-display").textContent = "—";
+  }
+}
+
+async function fetchAirQuality() {
+  const city = $("city").value.trim();
+  const status = $("src");
+  const button = $("fetch");
+
+  if (!city) {
+    status.textContent = "Please enter a city name first.";
+    status.className = "status error";
+    $("city").focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Loading...";
+  status.textContent = "Finding your city and checking air quality...";
+  status.className = "status";
 
   try {
-
     const geoResponse = await fetch(
-      'https://geocoding-api.open-meteo.com/v1/search?count=1&name='
-      +encodeURIComponent(name)
+      "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" +
+      encodeURIComponent(city)
     );
 
-    if(!geoResponse.ok) {
-      throw new Error('Could not find city information.');
-    }
+    if (!geoResponse.ok) throw new Error("Could not look up the city.");
 
     const geo = await geoResponse.json();
 
-    if(!geo.results || !geo.results.length) {
-      throw new Error('City not found. Check spelling.');
+    if (!geo.results || geo.results.length === 0) {
+      throw new Error("City not found. Check the spelling and try again.");
     }
 
-    const c = geo.results[0];
+    const place = geo.results[0];
 
     const airResponse = await fetch(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.latitude}&longitude=${c.longitude}&current=pm2_5,pm10,nitrogen_dioxide`
+      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.latitude}&longitude=${place.longitude}&current=pm2_5,us_aqi`
     );
 
-    if(!airResponse.ok) {
-      throw new Error('Air quality service is unavailable.');
+    if (!airResponse.ok) throw new Error("Air quality service is unavailable.");
+
+    const air = await airResponse.json();
+
+    if (!air.current || air.current.pm2_5 == null) {
+      throw new Error("No current air quality reading is available for this location.");
     }
 
-    const a = await airResponse.json();
+    pm = Number(air.current.pm2_5);
+    locationName = place.name +
+      (place.country ? ", " + place.country : "");
 
-    if(!a.current || a.current.pm2_5==null) {
-      throw new Error('Current air quality data is unavailable.');
-    }
+    // Open-Meteo supplies US AQI. This is an approximate display conversion,
+    // not an official India AQI measurement.
+    const usAqi = Number(air.current.us_aqi);
+    const approximateAqi = Math.min(500, Math.round(usAqi * 1.15));
 
-    show(a.current,c);
+    $("aqi").value = approximateAqi;
+    $("pm-manual").value = "";
+    liveDataLoaded = true;
 
-  } catch(e) {
+    updateAQIDisplay();
 
-    $('cat').textContent='Could not load';
-    $('where').textContent=e.message||'Check your connection.';
-    $('planStatus').textContent='Waiting for valid air quality data.';
+    status.textContent =
+      `Live reading loaded for ${locationName}. PM2.5: ${pm.toFixed(1)} µg/m³.`;
+    status.className = "status success";
 
+    $("generate-status").textContent =
+      "Your air quality reading is ready. Click Generate my suggestions.";
+
+  } catch (error) {
+    status.textContent = error.message +
+      " You can enter AQI and PM2.5 manually instead.";
+    status.className = "status error";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Get live AQI ↗";
+  }
+}
+
+function getExtraRecommendations(profile, aqi) {
+  const tips = [];
+  const highPollution = aqi > 200;
+  const moderatePollution = aqi > 100;
+
+  if (profile.exhaust) {
+    tips.push({
+      area: "Kitchen ventilation",
+      action: "Switch on your kitchen exhaust fan while cooking and leave it running briefly afterwards.",
+      impact: "Removing cooking emissions at their source can help reduce indoor pollution.",
+      level: "mid"
+    });
+  } else if (profile.cooking === "lpg" || profile.cooking === "other") {
+    tips.push({
+      area: "Kitchen ventilation",
+      action: "Open a suitable kitchen vent while cooking when outdoor air conditions allow. Consider installing an exhaust fan.",
+      impact: "Cooking can produce particles and gases indoors, even when using gas.",
+      level: "mid"
+    });
   }
 
-}
-
-/* DISPLAY AIR QUALITY */
-
-function show(cur,c) {
-
-  const result = toAqi(cur.pm2_5);
-
-  document.body.dataset.level = result.level;
-
-  countUp($('aqi'),result.aqi);
-
-  $('cat').textContent=CATS[result.level];
-
-  $('where').textContent=
-    `${c.name}${c.admin1?', '+c.admin1:''}. PM2.5 is ${cur.pm2_5.toFixed(1)} µg/m³.`;
-
-  $('pm25').textContent=cur.pm2_5.toFixed(1);
-
-  $('pm10').textContent=
-    cur.pm10!=null ? cur.pm10.toFixed(1) : '–';
-
-  $('no2').textContent=
-    cur.nitrogen_dioxide!=null
-    ? cur.nitrogen_dioxide.toFixed(1)
-    : '–';
-
-  $('cig').textContent=(cur.pm2_5/22).toFixed(1);
-
-  $('planCity').textContent=c.name;
-
-  state = {
-    pm:cur.pm2_5,
-    city:c.name,
-    level:result.level,
-    aqi:result.aqi
-  };
-
-  $('planStatus').textContent=
-    `Your plan is based on the current estimated AQI of ${result.aqi} for ${c.name}. Change your selections to personalize it.`;
-
-  renderPlan();
-
-  setParticles(cur.pm2_5);
-
-}
-
-/* AQI COUNTER ANIMATION */
-
-function countUp(el,to) {
-
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    el.textContent=to;
-    return;
+  if (profile.ac) {
+    tips.push({
+      area: "Air conditioning",
+      action: "Use recirculation mode if available during polluted periods. Check and clean filters as recommended by the manufacturer.",
+      impact: "Recirculation can reduce the amount of polluted outdoor air entering the room.",
+      level: highPollution ? "high" : "low"
+    });
   }
 
-  const t0=performance.now();
-  const duration=900;
+  if (profile.sealed && highPollution) {
+    tips.push({
+      area: "Home protection",
+      action: "Keep doors and windows closed during high-pollution periods and check that seals remain in good condition.",
+      impact: "Reducing outdoor air leakage can help limit particle entry.",
+      level: "mid"
+    });
+  }
 
-  (function animate(t) {
+  if (profile.cooking === "other") {
+    tips.push({
+      area: "Cooking fuel",
+      action: "If you sometimes use solid fuels, avoid indoor smoke where possible and use a properly vented cooking area.",
+      impact: "Different fuels create different amounts of indoor smoke and pollution.",
+      level: "high"
+    });
+  }
 
-    const p=Math.min((t-t0)/duration,1);
+  if (profile.commute === "home") {
+    tips.push({
+      area: "Daily routine",
+      action: "If you need to go outside, check the latest air-quality reading first and choose a lower-traffic time.",
+      impact: "Reducing unnecessary outdoor exposure can lower the amount of pollution you breathe.",
+      level: highPollution ? "high" : "low"
+    });
+  }
 
-    el.textContent=Math.round(
-      to*(1-Math.pow(1-p,3))
-    );
+  if (profile.purifier) {
+    tips.push({
+      area: "Air purifier",
+      action: "Run your air purifier in the room where your family spends the most time. Keep doors and windows closed during polluted periods.",
+      impact: "A correctly sized and maintained particle filter can reduce indoor airborne particles.",
+      level: highPollution ? "high" : "low"
+    });
+  }
 
-    if(p<1) requestAnimationFrame(animate);
-
-  })(t0);
-
+  return tips;
 }
-
-/* PERSONALIZED RECOMMENDATION ENGINE */
 
 function renderPlan() {
-
-  const L=state.level;
-
-  if(L==null) return;
-
-  const kids=$('kids').checked;
-  const elders=$('elders').checked;
-  const lung=$('lung').checked;
-
-  const pur=$('purifier').checked;
-  const exhaust=$('exhaust').checked;
-  const ventilation=$('ventilation').checked;
-
-  const fuel=
-    document.querySelector('input[name="fuel"]:checked')?.value
-    ||'lpg';
-
-  const travel=
-    document.querySelector('input[name="travel"]:checked')?.value
-    ||'';
-
-  const T=[];
-
-  const vulnerable=kids||elders||lung;
-
-  /* CHILDREN */
-
-  if(kids) {
-
-    T.push([
-      '👶 Children',
-      L>=3
-        ? 'Keep children indoors for play. Avoid outdoor sports and strenuous activities during polluted periods.'
-        : L==2
-          ? 'Keep outdoor play moderate and watch for coughing or breathing discomfort.'
-          : 'Normal outdoor activities are generally fine. Continue monitoring air quality.',
-      'Children breathe faster and their lungs are still developing.'
-    ]);
-
-  }
-
-  /* OLDER ADULTS */
-
-  if(elders) {
-
-    T.push([
-      '👴 Older Adults',
-      L>=3
-        ? 'Avoid strenuous outdoor activities. Prefer indoor activities and keep prescribed medication accessible.'
-        : L==2
-          ? 'Consider shorter outdoor activities and avoid heavy traffic areas.'
-          : 'Continue normal routines while monitoring changing pollution conditions.',
-      'Older adults may be more vulnerable to the effects of air pollution.'
-    ]);
-
-  }
-
-  /* HEALTH CONDITIONS */
-
-  if(lung) {
-
-    T.push([
-      '🫁 Health Precautions',
-      L>=2
-        ? 'Follow your healthcare professional’s air-pollution action plan. Keep prescribed medication accessible and seek medical help for worsening symptoms.'
-        : 'Continue your regular health routine and keep prescribed medication accessible.',
-      'Air pollution can trigger symptoms in people with asthma and heart or lung conditions.'
-    ]);
-
-  }
-
-  /* OUTDOOR ACTIVITIES */
-
-  T.push([
-    '🌳 Outdoor Activities',
-
-    L<=1
-      ? 'Enjoy outdoor walks, cycling and exercise. Conditions are relatively favourable.'
-      : L==2
-        ? vulnerable
-          ? 'Keep outdoor activities short and gentle. Avoid strenuous exercise.'
-          : 'Most people can continue normal activities, but reduce prolonged intense exercise.'
-        : L==3
-          ? 'Move workouts indoors and limit prolonged outdoor exposure.'
-          : 'Stay indoors as much as practical. Avoid outdoor exercise and strenuous activities.',
-
-    'Heavy breathing during exercise can increase the amount of polluted air entering your lungs.'
-  ]);
-
-  /* MASK */
-
-  T.push([
-    '😷 Mask Protection',
-
-    L<=1
-      ? 'A pollution mask is generally not needed for routine activities.'
-      : L==2
-        ? 'Consider a well-fitted N95 if you are sensitive to pollution.'
-        : 'A properly fitted N95 or equivalent respirator can reduce exposure to fine particles when outdoors.',
-
-    'A well-fitted respirator filters fine particles more effectively than loose cloth or surgical masks.'
-  ]);
-
-  /* WINDOWS */
-
-  T.push([
-    '🪟 Windows & Ventilation',
-
-    L<=1
-      ? 'Open windows when outdoor air is cleaner to refresh indoor air.'
-      : L==2
-        ? 'Ventilate when outdoor pollution is relatively lower.'
-        : 'Keep windows closed during pollution peaks. Ventilate when outdoor air improves.',
-
-    'Outdoor pollution can enter homes through open windows and doors.'
-  ]);
-
-  /* COOKING FUEL */
-
-  const fuelAdvice = {
-
-    lpg:
-      'Continue using LPG safely. Switch on your exhaust fan while cooking and avoid leaving the flame unattended.',
-
-    png:
-      'Continue using PNG safely. Use your kitchen exhaust and maintain good ventilation.',
-
-    electric:
-      'Electric and induction cooking avoids combustion emissions from the cooking fuel itself. Use ventilation for smoke and cooking fumes.',
-
-    wood:
-      'Wood burning creates substantial smoke and fine particles. Consider switching to LPG, PNG or electric cooking wherever possible. Avoid indoor wood fires.',
-
-    coal:
-      'Coal burning can release harmful particles and gases. Consider cleaner cooking alternatives and avoid burning coal indoors.',
-
-    kerosene:
-      'Kerosene combustion can produce harmful indoor pollutants. Consider switching to a cleaner cooking option.'
-  };
-
-  T.push([
-    '🍳 Cooking & Fuel',
-
-    fuelAdvice[fuel],
-
-    'Combustion and cooking fumes can increase indoor pollution. Proper ventilation and cleaner fuels help reduce exposure.'
-  ]);
-
-  /* EXHAUST FAN */
-
-  T.push([
-    '💨 Kitchen Exhaust',
-
-    exhaust
-      ? 'You have a kitchen exhaust fan. Use it while cooking and for a short time afterwards, ensuring it vents safely outdoors.'
-      : 'No kitchen exhaust fan selected. Open suitable windows when outdoor air is cleaner and consider installing an exhaust system.',
-
-    'An exhaust fan can help remove cooking fumes and particles from indoor spaces.'
-  ]);
-
-  /* AIR PURIFIER */
-
-  T.push([
-    '🌬️ Air Purifier',
-
-    pur
-      ? 'Run your HEPA air purifier in the room where you spend most of your time. Keep doors and windows closed when outdoor air is polluted.'
-      : L>=3
-        ? 'Consider a properly sized HEPA air purifier for frequently occupied rooms if affordable.'
-        : 'An air purifier is optional. Reducing indoor pollution sources is also important.',
-
-    'HEPA filtration can reduce airborne particles indoors. Clean or replace filters according to manufacturer instructions.'
-  ]);
-
-  /* HOME VENTILATION */
-
-  T.push([
-    '🏠 Home Environment',
-
-    ventilation
-      ? 'You selected good home ventilation. Use it when outdoor air is cleaner, and avoid bringing polluted air inside during pollution peaks.'
-      : 'Try to improve indoor air circulation when outdoor air quality is good. Avoid smoke and unnecessary indoor combustion.',
-
-    'Good ventilation helps remove indoor pollutants, but ventilation should be timed according to outdoor air quality.'
-  ]);
-
-  /* TRAVEL */
-
-  const travelAdvice={
-
-    walk:
-      L>=3
-        ? 'Avoid walking beside busy roads during pollution peaks. Choose quieter routes and reduce prolonged outdoor exposure.'
-        : 'Choose quieter streets, avoid congested roads and monitor local air quality.',
-
-    cycle:
-      L>=3
-        ? 'Consider postponing outdoor cycling or choosing indoor exercise during poor air quality.'
-        : 'Choose routes away from heavy traffic and avoid very intense cycling when pollution rises.',
-
-    bike:
-      'Use a certified helmet. A properly fitted particulate respirator may reduce particle exposure, but does not protect against all traffic gases.',
-
-    car:
-      'Keep windows closed in heavily polluted traffic areas. Use vehicle air filtration and recirculation appropriately.',
-
-    bus:
-      'Public transport can reduce individual vehicle use. Wait away from exhaust outlets and crowded traffic junctions.',
-
-    metro:
-      'Metro is a useful alternative to busy road travel. Avoid dusty or crowded areas when possible.'
-  };
-
-  T.push([
-    '🚗 Commute & Travel',
-
-    travel
-      ? travelAdvice[travel]
-      : L>=3
-        ? 'Reduce unnecessary outdoor travel. Choose cleaner routes and public transport where practical.'
-        : 'Choose less polluted routes and avoid heavily congested roads where possible.',
-
-    'Traffic emissions contribute to outdoor pollution. Route and travel choices can affect personal exposure.'
-  ]);
-
-  /* COMMUNITY */
-
-  T.push([
-    '🌱 Community Actions',
-
-    'Avoid burning leaves, plastic or garbage. Reduce unnecessary vehicle idling, support cleaner energy and encourage green spaces.',
-
-    'Reducing pollution sources helps improve air quality for the entire community.'
-  ]);
-
-  /* CREATE CARDS SAFELY */
-
-  const box=$('tips');
-
-  box.replaceChildren();
-
-  T.forEach(([heading,advice,why])=>{
-
-    const d=document.createElement('article');
-    d.className='tip';
-    d.style.setProperty('--c',COLORS[L]);
-
-    const h=document.createElement('h3');
-    h.textContent=heading;
-
-    const p=document.createElement('p');
-    p.textContent=advice;
-
-    const small=document.createElement('small');
-    small.textContent='Why it matters: '+why;
-
-    d.append(h,p,small);
-
-    box.append(d);
-
-  });
-
-}
-
-/* AUTOMATIC UPDATES WHEN OPTIONS CHANGE */
-
-[
-  'kids',
-  'elders',
-  'lung',
-  'purifier',
-  'exhaust',
-  'ventilation'
-].forEach(id=>{
-
-  $(id).addEventListener('change',renderPlan);
-
-});
-
-document.querySelectorAll(
-  'input[name="fuel"], input[name="travel"]'
-).forEach(input=>{
-
-  input.addEventListener('change',renderPlan);
-
-});
-
-/* GEMINI AI INTEGRATION */
-
-$('askBtn').addEventListener('click',async()=>{
-
-  const key=$('key').value.trim();
-  const q=$('q').value.trim();
-  const out=$('answer');
-
-  if(!key) {
-    out.textContent='Please add your Gemini API key first.';
+  const profile = getProfile();
+  const aqi = profile.aqi;
+
+  if (!Number.isFinite(aqi) || $("aqi").value === "" || aqi < 0 || aqi > 500) {
+    $("generate-status").textContent =
+      "Please load live air quality or enter a valid AQI between 0 and 500 first.";
+    $("generate-status").className = "status error";
+    $("aqi").focus();
     return;
   }
 
-  if(state.pm==null) {
-    out.textContent='Please check a city first.';
+  if (!window.Advice || typeof Advice.buildPlan !== "function") {
+    $("generate-status").textContent =
+      "The recommendation engine could not load. Make sure advice.js is in the same folder as index.html.";
+    $("generate-status").className = "status error";
     return;
   }
-
-  if(!q) {
-    out.textContent='Please enter a question.';
-    return;
-  }
-
-  const fuel=
-    document.querySelector('input[name="fuel"]:checked')?.value||'lpg';
-
-  const travel=
-    document.querySelector('input[name="travel"]:checked')?.value||'not specified';
-
-  const household=[
-    $('kids').checked?'children under 12':'',
-    $('elders').checked?'adults over 60':'',
-    $('lung').checked?'someone with an asthma, heart or lung condition':''
-  ].filter(Boolean).join(', ')||'no specific vulnerable household members selected';
-
-  const facilities=[
-    $('purifier').checked?'air purifier':'',
-    $('exhaust').checked?'kitchen exhaust fan':'',
-    $('ventilation').checked?'good home ventilation':''
-  ].filter(Boolean).join(', ')||'no facilities selected';
-
-  const prompt=`
-You are AirWise, a friendly environmental information assistant.
-
-Current city: ${state.city}
-Estimated India AQI: ${state.aqi} (${CATS[state.level]})
-PM2.5: ${state.pm} µg/m³
-
-Household: ${household}
-Cooking fuel: ${fuel}
-Travel method: ${travel}
-Home facilities: ${facilities}
-
-Answer the user's question in simple, friendly language.
-Give practical air-quality suggestions.
-Keep the answer under 150 words.
-Do not diagnose medical conditions or replace professional medical advice.
-
-Question: ${q}
-`;
-
-  out.textContent='Thinking...';
-  $('askBtn').disabled=true;
 
   try {
+    const result = Advice.buildPlan(profile);
+    const extraTips = getExtraRecommendations(profile, aqi);
 
-    const response=await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+    const allTips = [...result.plan, ...extraTips];
+
+    const icons = {
+      "Outdoor time": "🌤️",
+      "Mask": "😷",
+      "Ventilation": "🪟",
+      "Indoor air": "🏠",
+      "Commute": "🚗",
+      "Cooking": "🍳",
+      "Community": "🌍",
+      "Children": "🧒",
+      "Health": "❤️",
+      "Kitchen ventilation": "🍃",
+      "Air conditioning": "❄️",
+      "Home protection": "🏡",
+      "Cooking fuel": "🔥",
+      "Daily routine": "🗓️",
+      "Air purifier": "💨"
+    };
+
+    const html = `
+      <div class="plan-summary">
+        <div>
+          <h3>Your plan for ${escapeHTML(locationName)}</h3>
+          <p>Air quality: <strong>${escapeHTML(result.band)}</strong></p>
+          <p>These suggestions use your selected household details.</p>
+        </div>
+        <div class="plan-score">
+          <strong>${Math.round(result.aqi)}</strong>
+          <span>Approx. AQI</span>
+        </div>
+      </div>
+
+      <div class="plan-list">
+        ${allTips.map(tip => `
+          <article class="tip ${escapeHTML(tip.level || "low")}">
+            <div class="tip-icon">${icons[tip.area] || "🌿"}</div>
+            <div>
+              <h4>${escapeHTML(tip.area)}</h4>
+              <p>${escapeHTML(tip.action)}</p>
+              <p class="why"><strong>Why this matters:</strong> ${escapeHTML(tip.impact)}</p>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+
+    $("plan-output").innerHTML = html;
+    $("generate-status").textContent =
+      `Your personalized plan is ready — ${allTips.length} recommendations generated.`;
+    $("generate-status").className = "status success";
+
+    lastPlan = result;
+
+    $("plan").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  } catch (error) {
+    $("generate-status").textContent =
+      "Could not generate the plan: " + error.message;
+    $("generate-status").className = "status error";
+  }
+}
+
+async function askAI() {
+  const key = $("key").value.trim();
+  const question = $("q").value.trim();
+  const output = $("out");
+  const button = $("ask");
+
+  if (!key) {
+    output.textContent = "Please enter your Gemini API key first.";
+    return;
+  }
+
+  if (!lastPlan) {
+    renderPlan();
+    if (!lastPlan) return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Thinking...";
+  output.textContent = "AirWise AI is preparing your answer...";
+
+  const profile = getProfile();
+
+  const prompt = `
+You are AirWise, a helpful urban air-quality assistant for Indian families.
+
+Location: ${locationName}
+Approximate AQI: ${lastPlan.aqi}
+Air quality category: ${lastPlan.band}
+PM2.5: ${profile.pm25 ?? "Not available"}
+
+Household profile:
+${JSON.stringify(profile, null, 2)}
+
+Recommendations already generated:
+${JSON.stringify(lastPlan.plan, null, 2)}
+
+User question:
+${question || "Summarise the most important precautions for my family today."}
+
+Give a friendly, clear answer in simple English.
+Use short bullet points.
+Explain practical precautions.
+Do not diagnose medical conditions.
+Do not invent live data.
+Keep the answer under 180 words.
+Include a reminder to follow professional medical advice when relevant.
+`;
+
+  try {
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'x-goog-api-key':key
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": key
         },
-        body:JSON.stringify({
-          contents:[
-            {
-              parts:[
-                {text:prompt}
-              ]
-            }
-          ]
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: prompt }]
+          }]
         })
       }
     );
 
-    const data=await response.json();
+    const data = await response.json();
 
-    if(!response.ok) {
-      throw new Error(data.error?.message||'Gemini request failed.');
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Gemini request failed.");
     }
 
-    out.textContent=
-      data.candidates?.[0]?.content?.parts?.[0]?.text
-      ||'No answer returned.';
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("\n");
 
-  } catch(e) {
+    if (!answer) throw new Error("No answer was returned.");
 
-    out.textContent='Could not reach Gemini: '+e.message;
+    output.textContent = answer;
 
+  } catch (error) {
+    output.textContent = "AI request failed: " + error.message;
   } finally {
-
-    $('askBtn').disabled=false;
-
+    button.disabled = false;
+    button.textContent = "Ask AI ✨";
   }
+}
 
+// Main actions
+$("fetch").addEventListener("click", fetchAirQuality);
+$("go").addEventListener("click", renderPlan);
+$("ask").addEventListener("click", askAI);
+
+// Keep the AQI display in sync with manual entries.
+$("aqi").addEventListener("input", () => {
+  pm = null;
+  liveDataLoaded = false;
+  updateAQIDisplay();
 });
 
-/* ANIMATED AIR PARTICLES */
+$("pm-manual").addEventListener("input", updateAQIDisplay);
 
-const cv=$('sky');
-const cx=cv.getContext('2d');
-
-let dots=[];
-let W=0;
-let H=0;
-
-const still=matchMedia(
-  '(prefers-reduced-motion:reduce)'
-).matches;
-
-function size() {
-
-  const rect=cv.getBoundingClientRect();
-
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-
-  W=rect.width;
-  H=rect.height;
-
-  cv.width=Math.round(W*dpr);
-  cv.height=Math.round(H*dpr);
-
-  cx.setTransform(dpr,0,0,dpr,0,0);
-
-  draw();
-
-}
-
-function setParticles(pm) {
-
-  const n=Math.round(
-    Math.max(14,Math.min(pm*1.1,320))
-  );
-
-  while(dots.length<n) {
-
-    dots.push({
-      x:Math.random()*W,
-      y:Math.random()*H,
-      r:Math.random()*2.6+.6,
-      vx:Math.random()*.3+.05,
-      vy:(Math.random()-.5)*.15
-    });
-
-  }
-
-  dots.length=n;
-
-  draw();
-
-}
-
-function draw() {
-
-  cx.clearRect(0,0,W,H);
-
-  const rgb=getComputedStyle(document.body)
-    .getPropertyValue('--dot').trim()||'15,110,90';
-
-  dots.forEach(d=>{
-
-    cx.fillStyle=`rgba(${rgb},${.15+d.r/6})`;
-
-    cx.beginPath();
-
-    cx.arc(d.x,d.y,d.r,0,Math.PI*2);
-
-    cx.fill();
-
-  });
-
-}
-
-function tick() {
-
-  if(still) return;
-
-  dots.forEach(d=>{
-
-    d.x+=d.vx;
-    d.y+=d.vy;
-
-    if(d.x>W+5) d.x=-5;
-    if(d.y<-5) d.y=H+5;
-    if(d.y>H+5) d.y=-5;
-
-  });
-
-  draw();
-
-  requestAnimationFrame(tick);
-
-}
-
-window.addEventListener('resize',size);
-
-size();
-
-setParticles(20);
-
-if(!still) tick();
-
-/* SEARCH FORM */
-
-$('form').addEventListener('submit',e=>{
-
-  e.preventDefault();
-
-  const value=$('city').value.trim();
-
-  if(value) load(value);
-
+// Press Enter in the city field to fetch air quality.
+$("city").addEventListener("keydown", event => {
+  if (event.key === "Enter") fetchAirQuality();
 });
 
-/* INITIAL CITY */
+// Update the status when the user changes their profile.
+document.querySelectorAll(".profile-card input").forEach(input => {
+  input.addEventListener("change", () => {
+    $("generate-status").textContent =
+      "Your selections have been updated. Click Generate my suggestions to refresh your plan.";
+    $("generate-status").className = "status";
+  });
+});
 
-load('Delhi');
-
+// Initial state: no fake AQI and no fake recommendations.
+updateAQIDisplay();
 </script>
 
 </body>
