@@ -69,7 +69,7 @@ $('aqi').oninput=()=>{pm=null};
 $('ask').onclick=async()=>{const k=$('key').value.trim(),o=$('out');if(!k){o.innerHTML='<span class="err">Paste a Gemini API key first.</span>';return}
 if(!last)render();o.textContent='Thinking...';
 const prompt=`You are an urban air-quality coach for Indian families. Location: ${loc}. AQI ${last.aqi} (${last.band}). Household: ${JSON.stringify(profile())}. Base plan: ${JSON.stringify(last.plan)}. Question: ${$('q').value||'Summarise my day in 5 short bullet points.'}. Be practical, cite the impact of each choice, avoid medical diagnosis, under 180 words.`;
-try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{signal:AbortSignal.timeout(30000),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
 const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);o.textContent=d.candidates[0].content.parts[0].text}
 catch(e){o.innerHTML='<span class="err">Gemini request failed: '+esc(e.message)+'</span>'}};
 render();
