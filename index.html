@@ -1,541 +1,292 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AirWise: Urban Air Quality Assistant</title>
-
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://generativelanguage.googleapis.com">
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirWise – Know what you're breathing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:#EBF6F7;
-  --ink:#1A2E35;
-  --mut:#5C727A;
-  --card:#FFFFFF;
-  --line:#DCEAEC;
-  --acc:#208C79;
-  --hi:#E55959;
-  --mid:#E9A23B;
-  --lo:#4CAF70;
+:root{
+  --paper:#f4f8f6; --card:#ffffff; --text:#16231f; --muted:#5a6b66; --line:#dbe6e1; --accent:#0f6e5a;
+  --bg1:#d4f0e4; --bg2:#eaf6fb; --hero-ink:#10261f; --dot:15,110,90;
+  --head:'Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree',system-ui,sans-serif;
 }
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  font:15px/1.65 'Plus Jakarta Sans',Inter,Arial,sans-serif;
-  color:var(--ink);
-  background:
-    radial-gradient(ellipse at 8% 8%,rgba(43,179,177,.13),transparent 32%),
-    radial-gradient(ellipse at 95% 45%,rgba(88,184,92,.10),transparent 30%),
-    linear-gradient(135deg,#F4FAFA,#E4F3F4);
-  min-height:100vh;
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0f1715; --card:#16211e; --text:#e7f1ed; --muted:#93a8a1; --line:#25352f; --accent:#5fd1b3}
 }
+body[data-level="1"]{--bg1:#e3f0c8;--bg2:#f3f8dc;--dot:90,125,30}
+body[data-level="2"]{--bg1:#fbe7a8;--bg2:#fdf3d4;--dot:160,110,10}
+body[data-level="3"]{--bg1:#f5be8a;--bg2:#fbdcc0;--dot:170,80,20}
+body[data-level="4"]{--bg1:#b9776a;--bg2:#d9a597;--dot:90,25,20;--hero-ink:#2a0f0b}
+body[data-level="5"]{--bg1:#4b3b3d;--bg2:#7b6258;--dot:255,225,205;--hero-ink:#fff4ec}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--paper);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--text);color:var(--paper);padding:8px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:8px}
 
-main {
-  max-width:1120px;
-  margin:0 auto;
-  padding:30px 22px 65px;
-}
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(170deg,var(--bg1),var(--bg2));color:var(--hero-ink);transition:background .9s,color .9s}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,64px)}
+.logo{font:800 1.5rem var(--head);letter-spacing:-.02em;color:inherit;text-decoration:none}
+nav a:not(.logo){color:inherit;text-decoration:none;font-weight:500;margin-left:22px;opacity:.8}
+nav a:not(.logo):hover{opacity:1;text-decoration:underline}
+.hero-body{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,64px) 8vh;max-width:1100px}
+.hero h1{font:800 clamp(2.4rem,7vw,5.4rem)/1 var(--head);letter-spacing:-.035em;max-width:12ch}
+.hero p.sub{margin-top:18px;font-size:1.15rem;max-width:42ch;opacity:.85}
+.search{display:flex;gap:10px;margin-top:30px;max-width:520px;background:rgba(255,255,255,.85);padding:7px;border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:500 1.05rem var(--body);padding:10px 18px;color:#16231f}
+.search input:focus-visible{outline:none}
+.search:focus-within{outline:3px solid var(--accent)}
+.search button{border:0;background:#16231f;color:#fff;font:600 1rem var(--body);padding:12px 24px;border-radius:999px;cursor:pointer}
+.search button:hover{background:#0f6e5a}
+.reading{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:44px}
+.aqi{font:800 clamp(4.5rem,15vw,10rem)/.85 var(--head);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.reading .meta{padding-bottom:8px}
+.badge{display:inline-block;font-weight:600;padding:5px 14px;border-radius:999px;background:var(--hero-ink);color:var(--bg2)}
+.reading .meta p{margin-top:8px;max-width:34ch;opacity:.9}
+.scroll{position:absolute;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);color:inherit;font-size:.9rem;opacity:.7;text-decoration:none}
 
-.hero {
-  position:relative;
-  overflow:hidden;
-  min-height:260px;
-  padding:42px 44px;
-  margin-bottom:25px;
-  border-radius:28px;
-  color:white;
-  background:linear-gradient(115deg,#38A3A5,#64C5C7 60%,#91D9D0);
-  box-shadow:0 15px 35px rgba(24,78,89,.13);
-  isolation:isolate;
-}
-
-.hero h1 {
-  position:relative;
-  z-index:2;
-  font-size:clamp(2.2rem,5vw,3.5rem);
-  line-height:1.12;
-  letter-spacing:-2px;
-  margin:0 0 12px;
-  font-weight:800;
-  max-width:580px;
-}
-
-.hero h1 span { color:#FFF59D; }
-
-.hero .sub {
-  position:relative;
-  z-index:2;
-  color:#F0FFFF;
-  max-width:510px;
-  font-size:1rem;
-  margin:0;
-}
-
-.hero:before {
-  content:"";
-  position:absolute;
-  z-index:0;
-  width:300px;
-  height:300px;
-  right:65px;
-  top:-105px;
-  border-radius:50%;
-  background:rgba(255,255,255,.15);
-}
-
-.hero:after {
-  content:"";
-  position:absolute;
-  z-index:1;
-  right:-20px;
-  bottom:-2px;
-  width:53%;
-  height:170px;
-  background:
-    radial-gradient(ellipse at 75% 0%,#FFFFFF 0 7%,transparent 7.5%),
-    radial-gradient(ellipse at 88% 5%,#FFFFFF 0 5%,transparent 5.5%),
-    radial-gradient(ellipse at 100% 10%,#FFFFFF 0 7%,transparent 7.5%),
-    radial-gradient(ellipse at 30% 100%,#58B85C 0 42%,transparent 42.5%),
-    radial-gradient(ellipse at 75% 110%,#258E78 0 55%,transparent 55.5%),
-    linear-gradient(180deg,transparent 35%,rgba(255,255,255,.15) 36%);
-  opacity:.95;
-  pointer-events:none;
-}
-
-.hero-land {
-  position:absolute;
-  z-index:1;
-  bottom:0;
-  right:0;
-  width:48%;
-  height:85px;
-  background:#D4F0D2;
-  clip-path:ellipse(75% 65% at 70% 100%);
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:22px;
-  align-items:start;
-}
-
-.panel {
-  background:var(--card);
-  border:1px solid rgba(213,229,232,.8);
-  border-radius:24px;
-  padding:25px;
-  box-shadow:0 12px 32px rgba(24,78,89,.08);
-}
-
-h2 {
-  font-size:1.2rem;
-  font-weight:800;
-  letter-spacing:-.4px;
-  margin:0 0 16px;
-}
-
-.sub { color:var(--mut); }
-
-label {
-  display:block;
-  font-weight:700;
-  margin:.9em 0 .35em;
-  color:#29434B;
-  font-size:.9rem;
-}
-
-input[type=text],
-input[type=number],
-input[type=password],
-select {
-  width:100%;
-  padding:13px 15px;
-  border:1px solid #D5E5E8;
-  border-radius:14px;
-  background:#F3F8F9;
-  color:var(--ink);
-  font:inherit;
-  outline:none;
-  transition:.2s;
-}
-
-input:focus,select:focus {
-  border-color:#2BB3B1;
-  box-shadow:0 0 0 3px rgba(43,179,177,.13);
-  background:white;
-}
-
-.chk {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  font-weight:500;
-  margin:.55em 0;
-  color:#425B62;
-}
-
-.chk input {
-  width:19px;
-  height:19px;
-  accent-color:#2BB3B1;
-  cursor:pointer;
-}
-
-button {
-  background:#173842;
-  color:white;
-  border:0;
-  border-radius:999px;
-  padding:12px 22px;
-  font:inherit;
-  font-weight:700;
-  cursor:pointer;
-  margin:.8em .4em 0 0;
-  box-shadow:0 5px 12px rgba(23,56,66,.12);
-  transition:transform .2s,box-shadow .2s,background .2s;
-}
-
-button:hover {
-  transform:translateY(-2px);
-  box-shadow:0 8px 18px rgba(23,56,66,.18);
-  background:#245766;
-}
-
-button.ghost {
-  background:#E7F5F2;
-  color:#167A68;
-  border:1px solid #CBE8E1;
-  box-shadow:none;
-}
-
-button.ghost:hover { background:#D8EFE9; }
-
-:focus-visible {
-  outline:3px solid #2BB3B1;
-  outline-offset:3px;
-}
-
-.meter {
-  display:inline-block;
-  font-size:4rem;
-  font-weight:800;
-  line-height:1.15;
-  letter-spacing:-3px;
-  color:#1A2E35;
-  margin:8px 8px 8px 0;
-}
-
-.tag {
-  display:inline-block;
-  padding:6px 13px;
-  border-radius:999px;
-  background:#FFF0E8;
-  color:#B94B35;
-  border:1px solid #F5D5C8;
-  font-size:.8rem;
-  font-weight:800;
-  vertical-align:middle;
-}
-
-.item {
-  position:relative;
-  border:1px solid #E2EFF1;
-  border-left:5px solid #DCEAEC;
-  padding:14px 16px;
-  margin:13px 0;
-  background:#F5FAFA;
-  border-radius:16px;
-  transition:transform .2s,box-shadow .2s;
-}
-
-.item:hover {
-  transform:translateY(-2px);
-  box-shadow:0 7px 16px rgba(24,78,89,.07);
-}
-
-.item.high { border-left-color:#E55959; }
-.item.mid { border-left-color:#F4A236; }
-.item.low { border-left-color:#4CAF70; }
-
-.item b {
-  display:block;
-  margin-bottom:4px;
-  color:#1A2E35;
-}
-
-.why {
-  color:#5C727A;
-  font-size:.9rem;
-}
-
-.err {
-  color:#C83F3F;
-  font-weight:700;
-}
-
-.ai {
-  white-space:pre-wrap;
-  color:#29434B;
-  line-height:1.7;
-  margin-top:12px;
-}
-
-.sr {
-  position:absolute;
-  left:-9999px;
-}
-
-small { color:var(--mut); }
-
-fieldset {
-  border:0;
-  padding:0;
-  margin:.6em 0;
-}
-
-legend {
-  font-weight:700;
-  color:#29434B;
-}
-
-#plan { min-height:250px; }
-
-#plan .sub { margin-top:5px; }
-
-#out {
-  padding:12px 0;
-}
-
-footer {
-  text-align:center;
-  padding:24px 8px 0;
-  color:#698087;
-  font-size:.82rem;
-}
-
-@media(max-width:720px) {
-  main { padding:16px 13px 40px; }
-  .grid { grid-template-columns:1fr; }
-  .hero { padding:32px 25px; min-height:250px; }
-  .hero:after { width:75%; opacity:.65; }
-  .panel { padding:20px; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    transition:none !important;
-    scroll-behavior:auto !important;
-  }
-}
+/* sections */
+main section{max-width:1100px;margin:0 auto;padding:clamp(56px,9vw,110px) clamp(20px,5vw,64px) 0}
+h2{font:800 clamp(1.8rem,4vw,2.8rem)/1.1 var(--head);letter-spacing:-.025em}
+.lead{color:var(--muted);margin-top:10px;max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-top:34px;border-top:1px solid var(--line)}
+.stat{padding:24px 24px 24px 0;border-bottom:1px solid var(--line)}
+.stat b{display:block;font:800 2.6rem/1 var(--head);letter-spacing:-.03em}
+.stat span{color:var(--muted);font-size:.95rem}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.who label{cursor:pointer}
+.who input{position:absolute;opacity:0}
+.who span{display:inline-block;padding:9px 18px;border:1.5px solid var(--line);border-radius:999px;font-weight:500;background:var(--card);transition:.15s}
+.who input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.who input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:28px}
+.tip{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--accent));border-radius:14px;padding:18px 20px}
+.tip h3{font:800 1.05rem var(--head)}
+.tip p{margin-top:6px}
+.tip small{display:block;margin-top:8px;color:var(--muted)}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px);margin-top:28px}
+.ask label{display:block;font-weight:600;margin:16px 0 6px}
+.ask input,.ask textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text)}
+.ask button{margin-top:16px;border:0;background:var(--accent);color:var(--paper);font:600 1rem var(--body);padding:12px 26px;border-radius:999px;cursor:pointer}
+.ask button:disabled{opacity:.5}
+#answer{margin-top:20px;white-space:pre-wrap}
+footer{max-width:1100px;margin:0 auto;padding:70px clamp(20px,5vw,64px) 40px;color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-
-<body>
-<a class="sr" href="#plan">Skip to plan</a>
-
-<main>
+<body data-level="0">
+<a class="skip" href="#plan">Skip to your plan</a>
 
 <header class="hero">
-  <div class="hero-land"></div>
-  <h1>AirWise<br><span>Know Your Air.</span></h1>
-  <p class="sub">Tell us where you live and who is at home. Get a plan for smoggy days, with the reason behind every tip.</p>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <nav>
+    <a class="logo" href="#">AirWise</a>
+    <div><a href="#numbers">Numbers</a><a href="#plan">Plan</a><a href="#ask">Ask AI</a></div>
+  </nav>
+  <div class="hero-body">
+    <h1>What are you breathing today?</h1>
+    <p class="sub">Type your city. See the air, what it means for you, and what to do about it.</p>
+    <form class="search" id="form" role="search">
+      <label for="city" class="sr">City</label>
+      <input id="city" value="Delhi" autocomplete="off" placeholder="Search a city">
+      <button type="submit">Check air</button>
+    </form>
+    <div class="reading" aria-live="polite">
+      <div class="aqi" id="aqi">–</div>
+      <div class="meta"><span class="badge" id="cat">Loading…</span><p id="where">Fetching live data</p></div>
+    </div>
+  </div>
+  <a class="scroll" href="#numbers">Scroll for your plan ↓</a>
 </header>
 
-<div class="grid">
+<main>
+  <section id="numbers">
+    <h2>The numbers behind the number</h2>
+    <p class="lead">PM2.5 are particles about 30 times thinner than a hair. They slip deep into your lungs and bloodstream, which is why they drive the index.</p>
+    <div class="stats">
+      <div class="stat"><b id="pm25">–</b><span>PM2.5, µg/m³</span></div>
+      <div class="stat"><b id="pm10">–</b><span>PM10, µg/m³</span></div>
+      <div class="stat"><b id="no2">–</b><span>Nitrogen dioxide, µg/m³</span></div>
+      <div class="stat"><b id="cig">–</b><span>Cigarettes a day, roughly</span></div>
+    </div>
+  </section>
 
-<section class="panel" aria-labelledby="h-in">
-<h2 id="h-in">Your situation</h2>
+  <section id="plan">
+    <h2>Your plan for <span id="planCity">today</span></h2>
+    <p class="lead">Tick who is at home and what you have. The advice updates, and every tip says why.</p>
+    <div class="who" role="group" aria-label="Who is at home">
+      <label><input type="checkbox" id="kids"><span>Children under 12</span></label>
+      <label><input type="checkbox" id="elders"><span>Adults over 60</span></label>
+      <label><input type="checkbox" id="lung"><span>Asthma, heart or lung condition</span></label>
+      <label><input type="checkbox" id="purifier"><span>We own an air purifier</span></label>
+    </div>
+    <div class="plan" id="tips"></div>
+  </section>
 
-<label for="city">City</label>
-<input id="city" type="text" placeholder="e.g. Delhi, Lucknow, Hyderabad" autocomplete="off">
-
-<button id="fetch" type="button">Get live air quality</button>
-
-<label for="aqi">Air Quality Index (India scale, 0 to 500)</label>
-<input id="aqi" type="number" min="0" max="999" value="320" inputmode="numeric">
-
-<small id="src">Enter a value or fetch live data.</small>
-
-<fieldset>
-<legend>Who is at home?</legend>
-<label class="chk"><input type="checkbox" id="children"> Children under 12</label>
-<label class="chk"><input type="checkbox" id="elderly"> Adults over 60</label>
-<label class="chk"><input type="checkbox" id="asthma"> Asthma or heart or lung condition</label>
-<label class="chk"><input type="checkbox" id="purifier"> We own an air purifier</label>
-</fieldset>
-
-<label for="commute">Main way you travel</label>
-<select id="commute">
-<option value="car">Car or taxi</option>
-<option value="bike">Two-wheeler, cycle or walking</option>
-<option value="transit">Bus, metro or train</option>
-<option value="home">Mostly at home</option>
-</select>
-
-<label for="cooking">Cooking fuel</label>
-<select id="cooking">
-<option value="lpg">LPG</option>
-<option value="induction">Induction or electric</option>
-<option value="wood">Wood, coal or dung cakes</option>
-</select>
-
-<button id="go" type="button">Build my plan</button>
-</section>
-
-<section class="panel" id="plan" aria-live="polite" tabindex="-1">
-<h2>Your plan</h2>
-<p class="sub">Your plan will appear here.</p>
-</section>
-
-</div>
-
-<section class="panel" style="margin-top:22px" aria-labelledby="h-ai">
-<h2 id="h-ai">Ask Gemini (optional)</h2>
-<p class="sub">Paste a Google AI Studio key to get a friendly summary and answers. The key stays in this tab's memory only and is never stored.</p>
-
-<label for="key">Gemini API key</label>
-<input id="key" type="password" autocomplete="off">
-
-<label for="q">Your question</label>
-<input id="q" type="text" placeholder="Is it safe to send my son to school tomorrow?">
-
-<button id="ask" type="button" class="ghost">Ask Gemini</button>
-<div id="out" class="ai" aria-live="polite"></div>
-</section>
-
-<footer>
-General guidance, not medical advice. Cigarette equivalence uses the Berkeley Earth rule of thumb (22 ug/m3 PM2.5 per day is about one cigarette). Live data: Open-Meteo.
-</footer>
-
+  <section id="ask">
+    <h2>Ask AI</h2>
+    <p class="lead">Optional. Paste a Google AI Studio key to ask Gemini follow-up questions. The key stays in this tab's memory and is never stored.</p>
+    <div class="ask">
+      <label for="key">Gemini API key</label>
+      <input id="key" type="password" autocomplete="off">
+      <label for="q">Your question</label>
+      <textarea id="q" rows="3">What are the most important precautions I should take today?</textarea>
+      <button id="askBtn">Ask Gemini</button>
+      <div id="answer" aria-live="polite"></div>
+    </div>
+  </section>
 </main>
 
-<script src="advice.js"></script>
+<footer>Air data from Open-Meteo. The index is calculated from PM2.5 using India's CPCB breakpoints, so it is an estimate. The cigarette comparison is approximate (22 µg/m³ ≈ 1 cigarette). This is general guidance, not medical advice.</footer>
 
 <script>
-const $=(i)=>document.getElementById(i);
-let last=null,pm=null,loc='your area';
+const $ = id => document.getElementById(id);
+const CATS = ['Good','Satisfactory','Moderate','Poor','Very poor','Severe'];
+const COLORS = ['#2f9e63','#7aa82a','#d9a21b','#e07a2f','#c9402f','#7a2430'];
+const BP = [[0,30,0,50],[30,60,51,100],[60,90,101,200],[90,120,201,300],[120,250,301,400],[250,380,401,500]];
+let state = {pm:null, city:''};
 
-const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-
-function profile(){
-return {
-aqi:+$('aqi').value,
-pm25:pm,
-children:$('children').checked,
-elderly:$('elderly').checked,
-asthma:$('asthma').checked,
-purifier:$('purifier').checked,
-commute:$('commute').value,
-cooking:$('cooking').value
-};
+function toAqi(pm){
+  pm = Math.min(pm,380);
+  for (let i=0;i<BP.length;i++){
+    const [lo,hi,a,b] = BP[i];
+    if (pm<=hi) return {aqi:Math.round(a+(b-a)*(pm-lo)/(hi-lo)), level:i};
+  }
+  return {aqi:500, level:5};
 }
 
-function render(){
-last=Advice.buildPlan(profile());
-const r=last;
-
-$('plan').innerHTML=
-`<h2>Your plan for ${esc(loc)}</h2>
-<div class="meter">${r.aqi}</div>
-<span class="tag">${esc(r.band)}</span>
-<p>Fine particles about ${r.pm25} ug/m3, equal to roughly <b>${r.cigarettes} cigarettes</b> of exposure over a full day outdoors.</p>`+
-r.plan.map((x)=>
-`<div class="item ${esc(x.level)}">
-<b>${esc(x.area)}: ${esc(x.action)}</b>
-<span class="why">Why it matters: ${esc(x.impact)}</span>
-</div>`
-).join('');
+async function load(name){
+  $('cat').textContent='Loading…'; $('where').textContent='Fetching live data';
+  try{
+    const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(name))).json();
+    if(!g.results) throw new Error('City not found. Check the spelling and try again.');
+    const c = g.results[0];
+    const a = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.latitude}&longitude=${c.longitude}&current=pm2_5,pm10,nitrogen_dioxide`)).json();
+    const cur = a.current;
+    state = {pm:cur.pm2_5, city:c.name};
+    show(cur, c);
+  }catch(e){
+    $('cat').textContent='Could not load'; $('where').textContent=e.message||'Check your connection and try again.';
+  }
 }
 
-$('go').onclick=render;
-
-$('fetch').onclick=async()=>{
-const c=$('city').value.trim(),s=$('src');
-if(!c){s.textContent='Type a city first.';return;}
-
-s.textContent='Looking up...';
-
-try{
-const g=await(await fetch(
-'https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(c)
-)).json();
-
-if(!g.results)throw new Error('City not found');
-
-const p=g.results[0];
-
-const a=await(await fetch(
-`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.latitude}&longitude=${p.longitude}&current=pm2_5,us_aqi`
-)).json();
-
-pm=a.current.pm2_5;
-loc=p.name;
-$('aqi').value=Math.round(a.current.us_aqi*(pm>60?1.6:1.0));
-
-s.textContent=`Live PM2.5 ${pm} ug/m3 for ${p.name} (Open-Meteo). Scale adjusted to approximate the India AQI; edit if you know your local value.`;
-
-render();
-
-}catch(e){
-s.innerHTML='<span class="err">Could not fetch live data: '+esc(e.message)+'. Enter the AQI manually.</span>';
-}
-};
-
-$('aqi').oninput=()=>{pm=null;};
-
-$('ask').onclick=async()=>{
-const k=$('key').value.trim(),o=$('out');
-
-if(!k){
-o.innerHTML='<span class="err">Paste a Gemini API key first.</span>';
-return;
+function show(cur,c){
+  const {aqi,level} = toAqi(cur.pm2_5);
+  document.body.dataset.level = level;
+  countUp($('aqi'), aqi);
+  $('cat').textContent = CATS[level];
+  $('where').textContent = `${c.name}${c.admin1?', '+c.admin1:''}. PM2.5 is ${cur.pm2_5.toFixed(0)} µg/m³ right now.`;
+  $('pm25').textContent = cur.pm2_5.toFixed(0);
+  $('pm10').textContent = cur.pm10!=null ? cur.pm10.toFixed(0) : '–';
+  $('no2').textContent = cur.nitrogen_dioxide!=null ? cur.nitrogen_dioxide.toFixed(0) : '–';
+  $('cig').textContent = (cur.pm2_5/22).toFixed(1);
+  $('planCity').textContent = c.name;
+  state.level = level; state.aqi = aqi;
+  renderPlan(); setParticles(cur.pm2_5);
 }
 
-if(!last)render();
-
-o.textContent='Thinking...';
-
-const prompt=`You are an urban air-quality coach for Indian families. Location: ${loc}. AQI ${last.aqi} (${last.band}). Household: ${JSON.stringify(profile())}. Base plan: ${JSON.stringify(last.plan)}. Question: ${$('q').value||'Summarise my day in 5 short bullet points.'}. Be practical, cite the impact of each choice, avoid medical diagnosis, under 180 words.`;
-
-try{
-const response=await fetch(
-'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
-{
-method:'POST',
-signal:AbortSignal.timeout(30000),
-headers:{
-'Content-Type':'application/json',
-'x-goog-api-key':k
-},
-body:JSON.stringify({
-contents:[{parts:[{text:prompt}]}]
-})
+function countUp(el,to){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to;return}
+  const t0=performance.now(), d=900;
+  (function f(t){const p=Math.min((t-t0)/d,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0);
 }
-);
 
-const d=await response.json();
-
-if(!response.ok)throw new Error(d.error?.message||response.status);
-
-o.textContent=d.candidates[0].content.parts[0].text;
-
-}catch(e){
-o.innerHTML='<span class="err">Gemini request failed: '+esc(e.message)+'</span>';
+function renderPlan(){
+  const L = state.level; if(L==null) return;
+  const kids=$('kids').checked, eld=$('elders').checked, lung=$('lung').checked, pur=$('purifier').checked;
+  const vul = kids||eld||lung;
+  const T = [];
+  T.push(['Outdoor time',
+    L<=1 ? 'Enjoy the outdoors. Great day for a walk, run or play.' :
+    L==2 ? (vul?'Keep outdoor time short and gentle. Avoid hard exercise.':'Fine for most people. Ease off long, intense workouts.') :
+    L==3 ? 'Move workouts indoors. Limit outside time, especially in rush hours.' :
+    'Stay in as much as you can. Skip outdoor exercise and play today.',
+    'Hard breathing pulls more particles deeper into your lungs.']);
+  T.push(['Mask',
+    L<=1 ? 'No mask needed.' : L==2 ? 'Optional. An N95 helps if you are sensitive.' :
+    'Wear a well-fitted N95 or FFP2 outside. Cloth and surgical masks barely stop PM2.5.',
+    'A sealed N95 filters about 95% of fine particles. The seal matters most.']);
+  T.push(['Windows',
+    L<=1 ? 'Open windows to air out your home.' : L==2 ? 'Ventilate briefly at midday when air is usually cleaner.' :
+    'Keep windows shut at morning and evening peaks. Seal door gaps with draught strips.',
+    'Cool, still air at dawn and dusk traps smoke near the ground.']);
+  T.push(['Air purifier',
+    pur ? (L>=2 ? 'Run it all day in the room you spend most time in. Keep doors closed.' : 'Keep it on low, or switch it off today.') :
+    (L>=3 ? 'A HEPA purifier sized for your room is the best indoor upgrade right now.' : 'Not needed today. Consider one if bad air days are common in your city.'),
+    'Check the filter. A clogged filter cleans nothing.']);
+  T.push(['Commute',
+    L>=3 ? 'Choose metro or bus over walking or cycling on busy roads. Wear an N95 at crowded stops.' : 'Walk, cycle or take public transport when you can.',
+    'Public transport cuts per-trip emissions by about two thirds versus a car.']);
+  T.push(['Cooking',
+    'Use the exhaust fan while cooking and for 10 minutes after.',
+    'It removes cooking particles and nitrogen dioxide at the source.']);
+  T.push(['Community',
+    'Never burn leaves, plastic or garbage. Use layers or electric heaters instead of open fires.',
+    'One burning heap can raise PM2.5 for a whole street.']);
+  if (lung) T.unshift(['Health', L>=2 ? 'Keep your reliever inhaler handy and follow your doctor\'s action plan. Get care for wheezing or breathlessness.' : 'Carry your usual medication and keep to your routine.','Smoggy days are a common trigger for flare-ups.']);
+  if (kids) T.unshift(['Children', L>=3 ? 'Keep them indoors for play. Skip school sports and outdoor breaks today.' : L==2 ? 'Short outdoor play is fine. Watch for coughing.' : 'Normal activity is fine.','Children breathe faster and their lungs are still developing.']);
+  const box = $('tips'); box.textContent='';
+  T.forEach(([h,p,w])=>{
+    const d=document.createElement('div'); d.className='tip'; d.style.setProperty('--c',COLORS[L]);
+    const a=document.createElement('h3'); a.textContent=h;
+    const b=document.createElement('p'); b.textContent=p;
+    const c=document.createElement('small'); c.textContent='Why it matters: '+w;
+    d.append(a,b,c); box.append(d);
+  });
 }
-};
+['kids','elders','lung','purifier'].forEach(i=>$(i).addEventListener('change',renderPlan));
 
-render();
+/* Gemini */
+$('askBtn').addEventListener('click', async ()=>{
+  const key=$('key').value.trim(), q=$('q').value.trim(), out=$('answer');
+  if(!key){out.textContent='Add your Gemini API key first.';return}
+  if(state.pm==null){out.textContent='Check a city first.';return}
+  const who=['kids','elders','lung','purifier'].filter(i=>$(i).checked).map(i=>({kids:'children under 12',elders:'adults over 60',lung:'someone with asthma or a heart/lung condition',purifier:'an air purifier'}[i])).join(', ')||'no one specific';
+  const prompt=`You are AirWise, a friendly air-quality assistant. City: ${state.city}. PM2.5: ${state.pm} µg/m³. Approx India AQI: ${state.aqi} (${CATS[state.level]}). Household: ${who}. Answer in plain, simple language in under 150 words, with practical steps. Question: ${q}`;
+  out.textContent='Thinking…'; $('askBtn').disabled=true;
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error?.message||'Request failed');
+    out.textContent=j.candidates?.[0]?.content?.parts?.[0]?.text||'No answer returned.';
+  }catch(e){out.textContent='Could not reach Gemini: '+e.message}
+  $('askBtn').disabled=false;
+});
+
+/* drifting particles: more PM2.5 = more dots */
+const cv=$('sky'), cx=cv.getContext('2d'); let dots=[], W=0, H=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+function setParticles(pm){
+  const n=Math.round(Math.max(14,Math.min(pm*1.1,320)));
+  while(dots.length<n) dots.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.6,vx:Math.random()*.3+.05,vy:(Math.random()-.5)*.15});
+  dots.length=n; if(still) draw();
+}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  const rgb=getComputedStyle(document.body).getPropertyValue('--dot').trim()||'15,110,90';
+  dots.forEach(d=>{
+    cx.fillStyle=`rgba(${rgb},${.15+d.r/6})`;
+    cx.beginPath();cx.arc(d.x,d.y,d.r,0,6.283);cx.fill();
+  });
+}
+function tick(){
+  dots.forEach(d=>{d.x+=d.vx;d.y+=d.vy;if(d.x>W+5)d.x=-5;if(d.y<-5)d.y=H+5;if(d.y>H+5)d.y=-5});
+  draw(); requestAnimationFrame(tick);
+}
+addEventListener('resize',size); size(); setParticles(20);
+if(!still) tick();
+
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('city').value.trim();if(v)load(v)});
+load('Delhi');
 </script>
 </body>
 </html>
